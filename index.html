@@ -3,136 +3,241 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111111">
 <title>드럼 연습 A-B 구간 반복</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
-:root{--bg:#111316;--card:#1b1e23;--line:#2c3038;--tx:#e9ebee;--mu:#8b919c;--ac:#ff8a3d;--ok:#3ecf8e;--b:#5aa9ff}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
-.wrap{max-width:760px;margin:0 auto;padding:14px}
-h1{font-size:18px;margin:4px 0 12px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-input[type=text]{flex:1;min-width:0;padding:11px;border-radius:8px;border:1px solid var(--line);background:#0d0f12;color:var(--tx);font-size:15px}
-button{padding:11px 14px;border-radius:8px;border:1px solid var(--line);background:#262a31;color:var(--tx);font-size:15px;cursor:pointer;touch-action:manipulation}
-button:active{transform:scale(.97)}
-button.on{background:var(--ac);color:#111;border-color:var(--ac);font-weight:700}
-.big{flex:1;padding:16px;font-size:17px;font-weight:700}
-.player{position:relative;aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden}
-.player iframe,.player video,#yt{position:absolute;inset:0;width:100%;height:100%}
-.empty{position:absolute;inset:0;display:grid;place-items:center;color:var(--mu);font-size:14px;text-align:center;padding:20px}
-.bar{position:relative;height:34px;background:#0d0f12;border-radius:8px;margin:12px 0 6px;cursor:pointer;touch-action:none}
-.seg{position:absolute;top:0;bottom:0;background:rgba(255,138,61,.28);border-left:2px solid var(--ok);border-right:2px solid var(--b)}
-.head{position:absolute;top:-3px;bottom:-3px;width:2px;background:#fff}
-.times{display:flex;justify-content:space-between;color:var(--mu);font-size:13px;font-variant-numeric:tabular-nums}
-.ab{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.pt{border:1px solid var(--line);border-radius:10px;padding:10px}
-.pt h3{margin:0 0 6px;font-size:14px}
-.pt .v{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;margin-bottom:8px}
-.a .v{color:var(--ok)}.b .v{color:var(--b)}
-.pt .row button{flex:1;padding:9px 4px;font-size:14px}
-.lbl{color:var(--mu);font-size:13px;margin:0 0 6px}
-.speeds button{flex:1;min-width:52px;padding:10px 4px}
-.saved{list-style:none;margin:8px 0 0;padding:0}
-.saved li{display:flex;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
-.saved li span{flex:1}
-.saved small{color:var(--mu)}
-.hint{color:var(--mu);font-size:12px}
-.tabs button{flex:1}
+/* World: editorial poster — paper mint, ink black, signal red-orange. Square edges, hairline rules, condensed numerals. */
+:root{--paper:#E9EFE4;--paper2:#DCE4D6;--ink:#111111;--sig:#FF3B00;--mute:#4D5449;--rule:#111111;--disp:"Anton","Pretendard Variable",sans-serif;--body:"Pretendard Variable",Pretendard,-apple-system,sans-serif}
+*{box-sizing:border-box;margin:0}
+html{background:var(--paper);-webkit-text-size-adjust:100%}
+body{background:var(--paper);color:var(--ink);font:500 15px/1.45 var(--body);letter-spacing:-.01em;caret-color:var(--sig);padding-bottom:env(safe-area-inset-bottom)}
+::selection{background:var(--sig);color:var(--ink)}
+button,input{font:inherit;color:inherit;border-radius:0}
+button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:pointer}
+:focus-visible{outline:2px solid var(--sig);outline-offset:2px}
+.num{font-family:var(--disp);font-weight:400;letter-spacing:0;font-variant-numeric:tabular-nums;line-height:.9}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<div class="wrap">
-<h1>🥁 A-B 구간 반복 연습기</h1>
-<p class="hint" id="wakeStat" style="margin:-6px 0 10px">화면 꺼짐 방지: 확인 중…</p>
 
-<div class="card">
-  <div class="row tabs" style="margin-bottom:10px">
+<style>
+.mast{background:var(--ink);color:var(--paper);padding:14px 16px 12px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.mast h1{font:400 44px/0.85 var(--disp);text-transform:uppercase;letter-spacing:.005em}
+.mast h1 span{color:var(--sig)}
+.mast p{font-size:11px;line-height:1.3;text-align:right;color:#C9D1C3;max-width:46%}
+.mast p b{color:var(--paper);font-weight:700}
+</style>
+<header class="mast">
+  <h1>Drum<br><span>Loop</span></h1>
+  <p id="wakeStat">화면 꺼짐 방지<br>확인 중</p>
+</header>
+
+<style>
+.src{border-bottom:1px solid var(--rule)}
+.tabs{display:grid;grid-template-columns:1fr 1fr}
+.tabs button{background:none;border:0;border-bottom:1px solid var(--rule);padding:13px 16px;text-align:left;font-weight:700;font-size:14px;color:var(--mute)}
+.tabs button+button{border-left:1px solid var(--rule)}
+.tabs button.on{background:var(--ink);color:var(--paper)}
+.field{display:flex;align-items:stretch}
+.field input[type=text]{flex:1;min-width:0;background:transparent;border:0;padding:15px 16px;font-size:16px;font-weight:600}
+.field input::placeholder{color:var(--mute);font-weight:500}
+.field>button{background:var(--sig);border:0;border-left:1px solid var(--rule);padding:0 18px;font-weight:800;font-size:14px}
+.field input[type=file]{padding:14px 16px;font-size:14px;width:100%}
+.field input[type=file]::file-selector-button{background:var(--ink);color:var(--paper);border:0;padding:9px 14px;margin-right:12px;font-weight:700}
+</style>
+<section class="src">
+  <div class="tabs">
     <button id="tabYt" class="on">YouTube 링크</button>
-    <button id="tabFile">내 파일 (mp3·mp4)</button>
+    <button id="tabFile">내 파일 mp3·mp4</button>
   </div>
-  <div id="srcYt" class="row">
-    <input type="text" id="url" placeholder="YouTube 링크 붙여넣기">
+  <div id="srcYt" class="field">
+    <input type="text" id="url" placeholder="링크 붙여넣기" inputmode="url" autocomplete="off">
     <button id="load">불러오기</button>
   </div>
-  <div id="srcFile" class="row" style="display:none">
+  <div id="srcFile" class="field" style="display:none">
     <input type="file" id="file" accept="audio/*,video/*">
   </div>
-</div>
+</section>
 
-<div class="card">
-  <div class="player" id="player"><div class="empty" id="empty">영상을 불러오면 여기에 나와요</div></div>
-  <div class="bar" id="bar"><div class="seg" id="seg"></div><div class="head" id="head"></div></div>
-  <div class="times"><span id="cur">0:00.0</span><span id="dur">0:00.0</span></div>
-</div>
+<style>
+.player{position:relative;aspect-ratio:16/9;background:var(--ink)}
+.player iframe,.player video,#yt{position:absolute;inset:0;width:100%;height:100%;border:0}
+.empty{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:6px;color:#C9D1C3;font-size:13px;text-align:center;padding:20px;background:var(--ink)}
+.empty b{font:400 28px/1 var(--disp);color:var(--paper);text-transform:uppercase}
+.tl{padding:14px 16px 12px;border-bottom:1px solid var(--rule)}
+.bar{position:relative;height:56px;cursor:pointer;touch-action:none;background-image:linear-gradient(to right,rgba(17,17,17,.38) 1px,transparent 1px);background-size:10% 60%;background-position:0 100%;background-repeat:repeat-x;border-bottom:1px solid var(--rule)}
+.seg{position:absolute;bottom:0;height:60%;background:var(--sig);opacity:0}
+.seg::before,.seg::after{content:"";position:absolute;bottom:0;height:155%;width:2px;background:var(--ink)}
+.seg::before{left:0}.seg::after{right:0}
+.seg i{position:absolute;top:-62%;font:400 13px/1 var(--disp);font-style:normal}
+.seg i:first-child{left:-4px;transform:translateX(-100%)}.seg i:last-child{right:-4px;transform:translateX(100%)}
+.head{position:absolute;bottom:0;width:2px;height:100%;background:var(--ink);transform:translateX(-1px)}
+.head::before{content:"";position:absolute;top:-1px;left:-4px;width:10px;height:10px;border-radius:50%;background:var(--ink)}
+.times{display:flex;justify-content:space-between;align-items:baseline;margin-top:8px;font-size:12px;color:var(--mute);font-weight:600}
+.times .num{font-size:22px;color:var(--ink)}
+</style>
+<section>
+  <div class="player" id="player"><div class="empty" id="empty"><b>No Track</b>링크나 파일을 불러오면 여기에 나와요</div></div>
+  <div class="tl">
+    <div class="bar" id="bar"><div class="seg" id="seg"><i>A</i><i>B</i></div><div class="head" id="head"></div></div>
+    <div class="times"><span><span class="num" id="cur">0:00.0</span> 지금</span><span>전체 <span class="num" id="dur">0:00.0</span></span></div>
+  </div>
+</section>
 
-<div class="card">
+<style>
+.ab{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--rule)}
+.pt{padding:14px 0 0}
+.pt+.pt{border-left:1px solid var(--rule)}
+.pt .lb{padding:0 14px;font-size:12px;font-weight:700;display:flex;justify-content:space-between}
+.pt .v{padding:4px 14px 12px;font-size:52px}
+.pt.b .v{color:var(--ink)}
+.pt.a{background:var(--paper)}
+.nudge{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--rule)}
+.nudge button{background:none;border:0;border-right:1px solid var(--rule);height:46px;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+.nudge button:last-child{border-right:0}
+.nudge+.nudge{border-top:1px solid var(--rule)}
+.nudge button:active{background:var(--ink);color:var(--paper)}
+.mark{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--rule)}
+.mark button{border:0;background:var(--sig);height:72px;font:400 30px/1 var(--disp);text-transform:uppercase;display:flex;align-items:center;justify-content:center;gap:10px}
+.mark button+button{border-left:1px solid var(--rule)}
+.mark button small{font:700 13px/1 var(--body)}
+.mark button:active{background:var(--ink);color:var(--sig)}
+</style>
+<section>
   <div class="ab">
     <div class="pt a">
-      <h3>A 시작</h3>
-      <div class="v" id="aVal">0:00.0</div>
-      <div class="row"><button data-n="a,-10">-10</button><button data-n="a,-5">-5</button><button data-n="a,-1">-1</button><button data-n="a,-0.1">-.1</button></div>
-      <div class="row" style="margin-top:6px"><button data-n="a,0.1">+.1</button><button data-n="a,1">+1</button><button data-n="a,5">+5</button><button data-n="a,10">+10</button></div>
+      <div class="lb"><span>[ A 시작 ]</span></div>
+      <div class="v num" id="aVal">0:00.0</div>
+      <div class="nudge"><button data-n="a,-10">−10</button><button data-n="a,-5">−5</button><button data-n="a,-1">−1</button><button data-n="a,-0.1">−.1</button></div>
+      <div class="nudge"><button data-n="a,0.1">+.1</button><button data-n="a,1">+1</button><button data-n="a,5">+5</button><button data-n="a,10">+10</button></div>
     </div>
     <div class="pt b">
-      <h3>B 끝</h3>
-      <div class="v" id="bVal">—</div>
-      <div class="row"><button data-n="b,-10">-10</button><button data-n="b,-5">-5</button><button data-n="b,-1">-1</button><button data-n="b,-0.1">-.1</button></div>
-      <div class="row" style="margin-top:6px"><button data-n="b,0.1">+.1</button><button data-n="b,1">+1</button><button data-n="b,5">+5</button><button data-n="b,10">+10</button></div>
+      <div class="lb"><span>[ B 끝 ]</span></div>
+      <div class="v num" id="bVal">—</div>
+      <div class="nudge"><button data-n="b,-10">−10</button><button data-n="b,-5">−5</button><button data-n="b,-1">−1</button><button data-n="b,-0.1">−.1</button></div>
+      <div class="nudge"><button data-n="b,0.1">+.1</button><button data-n="b,1">+1</button><button data-n="b,5">+5</button><button data-n="b,10">+10</button></div>
     </div>
   </div>
-  <div class="row" style="margin-top:10px">
-    <button class="big" id="setA" style="color:var(--ok)">A 찍기</button>
-    <button class="big" id="setB" style="color:var(--b)">B 찍기</button>
+  <div class="mark">
+    <button id="setA">A <small>지금 찍기</small></button>
+    <button id="setB">B <small>지금 찍기</small></button>
   </div>
-  <div class="row" style="margin-top:8px">
-    <button class="big" id="play">▶ 재생</button>
-    <button class="big on" id="loop">🔁 반복 ON</button>
-  </div>
-  <div class="row" style="margin-top:8px">
-    <button id="toA" style="flex:1">⏮ A로</button>
-    <button id="clear" style="flex:1">구간 지우기</button>
-  </div>
-</div>
+</section>
 
-<div class="card">
-  <p class="lbl">속도 · 지금 <b id="rateNow">1.00x</b></p>
-  <div class="row speeds" id="speeds"></div>
-  <p class="lbl" style="margin-top:12px">점점 빠르게 (1.0x까지 조금씩 올림)</p>
-  <div class="row speeds" id="rampRow"><button id="rampBtn">OFF</button></div>
-  <p class="lbl" style="margin-top:12px">반복 사이 쉬는 시간 (스틱 다시 잡을 시간)</p>
-  <div class="row speeds" id="gaps"></div>
-  <p class="lbl" style="margin-top:12px">반복 횟수: <b id="count">0</b>회 <button id="resetCount" style="padding:4px 10px;font-size:13px;margin-left:6px">초기화</button></p>
-</div>
+<style>
+.transport{display:grid;grid-template-columns:2fr 1fr;border-bottom:1px solid var(--rule)}
+.transport .play{background:var(--ink);color:var(--paper);border:0;height:84px;display:flex;align-items:center;justify-content:center;gap:14px;font:400 34px/1 var(--disp);text-transform:uppercase}
+.transport .play svg{width:26px;height:26px;fill:var(--sig)}
+.transport .loop{border:0;border-left:1px solid var(--rule);background:var(--paper);font-weight:800;font-size:14px;line-height:1.2}
+.transport .loop.on{background:var(--sig)}
+.util{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--rule)}
+.util button{background:none;border:0;height:48px;font-weight:700;font-size:14px}
+.util button+button{border-left:1px solid var(--rule)}
+.util button:active,.transport .loop:active{background:var(--ink);color:var(--paper)}
+</style>
+<section>
+  <div class="transport">
+    <button class="play" id="play"><svg viewBox="0 0 24 24" id="playIco"><path d="M6 4l15 8-15 8z"/></svg><span id="playTxt">Play</span></button>
+    <button class="loop on" id="loop">반복<br>ON</button>
+  </div>
+  <div class="util">
+    <button id="toA">A로 돌아가기</button>
+    <button id="clear">구간 지우기</button>
+  </div>
+</section>
 
-<div class="card">
-  <div class="row" style="justify-content:space-between">
-    <p class="lbl" style="margin:0">메트로놈 (곡 원래 BPM 입력 · 배속 따라감 · A 지점에 맞춰 시작)</p>
-  </div>
-  <div class="row" style="margin-top:8px">
-    <button class="big" id="mBtn">🔔 클릭 OFF</button>
-    <button class="big" id="tap">TAP</button>
-  </div>
-  <div class="row speeds" style="margin-top:8px">
-    <button data-bpm="-5">-5</button><button data-bpm="-1">-1</button>
-    <div style="flex:1.4;text-align:center;font-size:24px;font-weight:700;font-variant-numeric:tabular-nums"><span id="bpm">100</span><small style="font-size:12px;color:var(--mu)"> BPM</small></div>
+<style>
+.sec{padding:18px 16px 4px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.sec h2{font:400 30px/1 var(--disp);text-transform:uppercase}
+.sec p{font-size:12px;color:var(--mute);font-weight:600;text-align:right}
+.sec p b{color:var(--ink);font:400 20px/1 var(--disp)}
+.rowlbl{padding:12px 16px 6px;font-size:12px;font-weight:700}
+.seg-row{display:flex;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);overflow-x:auto}
+.seg-row button{flex:1 0 auto;min-width:56px;background:none;border:0;border-right:1px solid var(--rule);height:46px;padding:0 10px;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
+.seg-row button:last-child{border-right:0}
+.seg-row button.on{background:var(--ink);color:var(--paper)}
+#rampBtn.on{background:var(--sig);color:var(--ink)}
+.count{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 18px}
+.count .num{font-size:44px}
+.count button{background:none;border:1px solid var(--rule);height:40px;padding:0 14px;font-weight:700;font-size:13px}
+</style>
+<section>
+  <div class="sec"><h2>Tempo</h2><p>지금 속도 <b id="rateNow">1.00x</b></p></div>
+  <div class="rowlbl">재생 속도</div>
+  <div class="seg-row" id="speeds"></div>
+  <div class="rowlbl">점점 빠르게 · 1.0x까지 조금씩 올려요</div>
+  <div class="seg-row" id="rampRow"><button id="rampBtn">OFF</button></div>
+  <div class="rowlbl">반복 사이 쉬는 시간</div>
+  <div class="seg-row" id="gaps"></div>
+  <div class="count"><span style="font-size:12px;font-weight:700">반복 횟수<br><span class="num" id="count">0</span></span><button id="resetCount">횟수 초기화</button></div>
+</section>
+
+<style>
+.metro{background:var(--ink);color:var(--paper)}
+.metro .sec p{color:#C9D1C3}
+.bpmrow{display:grid;grid-template-columns:52px 52px 1fr 52px 52px;align-items:center;border-top:1px solid #3A3D38;border-bottom:1px solid #3A3D38;margin-top:10px}
+.bpmrow button{background:none;border:0;height:96px;font-weight:700;font-size:15px;color:var(--paper)}
+.bpmrow button:active{background:var(--sig);color:var(--ink)}
+.bpmrow>div{text-align:center;border-left:1px solid #3A3D38;border-right:1px solid #3A3D38;height:96px;display:flex;flex-direction:column;justify-content:center}
+.bpmrow .num{font-size:72px;color:var(--sig)}
+.bpmrow small{font-size:11px;font-weight:700;color:#C9D1C3;margin-top:4px}
+.dots{display:flex;gap:10px;justify-content:center;padding:18px 16px}
+.dots span{width:18px;height:18px;border-radius:50%;border:2px solid var(--paper);transition:background .25s cubic-bezier(.16,1,.3,1),transform .25s cubic-bezier(.16,1,.3,1)}
+.dots span.hit{background:var(--paper);transform:scale(1.25);transition:none}
+.dots span.acc.hit{background:var(--sig);border-color:var(--sig)}
+.mctl{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #3A3D38}
+.mctl button{border:0;background:none;color:var(--paper);height:64px;font:400 24px/1 var(--disp);text-transform:uppercase}
+.mctl button+button{border-left:1px solid #3A3D38}
+.mctl button.on{background:var(--sig);color:var(--ink)}
+.mctl button:active{background:var(--paper);color:var(--ink)}
+.metro .seg-row{border-color:#3A3D38}
+.metro .seg-row button{color:var(--paper);border-color:#3A3D38}
+.metro .seg-row button.on{background:var(--paper);color:var(--ink)}
+.vol{display:flex;align-items:center;gap:14px;padding:16px;font-size:12px;font-weight:700;color:#C9D1C3}
+.vol input{flex:1;accent-color:var(--sig)}
+.metro .hint{padding:0 16px 18px;font-size:12px;color:#C9D1C3;line-height:1.5}
+</style>
+<section class="metro">
+  <div class="sec"><h2>Click</h2><p>곡의 원래 BPM · 배속을 따라가요</p></div>
+  <div class="bpmrow">
+    <button data-bpm="-5">−5</button><button data-bpm="-1">−1</button>
+    <div><span class="num" id="bpm">100</span><small>BPM</small></div>
     <button data-bpm="1">+1</button><button data-bpm="5">+5</button>
   </div>
-  <div class="row speeds" style="margin-top:8px" id="beatsRow"></div>
-  <div class="row" style="margin-top:10px"><span class="lbl" style="margin:0">음량</span><input type="range" id="mVol" min="0" max="1" step="0.05" value="0.6" style="flex:1"></div>
-</div>
+  <div class="dots" id="dots"></div>
+  <div class="mctl"><button id="mBtn">Click Off</button><button id="tap">Tap</button></div>
+  <div class="seg-row" id="beatsRow"></div>
+  <div class="vol"><span>음량</span><input type="range" id="mVol" min="0" max="1" step="0.05" value="0.6"></div>
+  <p class="hint">A를 마디 첫 박에 찍어 두면 클릭이 A에 맞춰 시작해요. TAP을 박자에 맞춰 여러 번 누르면 BPM이 잡혀요.</p>
+</section>
 
-<div class="card">
-  <div class="row">
-    <input type="text" id="secName" placeholder="구간 이름 (예: 2절 필인)">
+<style>
+.save .field{border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.saved{list-style:none;padding:0}
+.saved li{display:grid;grid-template-columns:1fr auto auto;align-items:center;border-bottom:1px solid var(--rule)}
+.saved li span{padding:12px 16px;font-weight:700;font-size:15px}
+.saved small{display:block;color:var(--mute);font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+.saved li button{background:none;border:0;border-left:1px solid var(--rule);height:100%;min-height:56px;padding:0 16px;font-weight:700;font-size:13px}
+.saved li button:first-of-type{background:var(--sig)}
+.saved li button svg{width:14px;height:14px;stroke:var(--ink);stroke-width:2.2}
+.foot{padding:16px 16px 28px;font-size:12px;color:var(--mute);line-height:1.6}
+</style>
+<section class="save">
+  <div class="sec"><h2>Saved</h2><p>구간은 이 폰 브라우저에만 남아요</p></div>
+  <div class="field" style="margin-top:10px">
+    <input type="text" id="secName" placeholder="구간 이름 · 예: 2절 필인">
     <button id="save">저장</button>
   </div>
   <ul class="saved" id="saved"></ul>
-  <p class="hint" style="margin-top:8px">저장한 구간은 이 브라우저에만 남아요. PC 단축키: Space 재생/정지 · A/B 지점 찍기 · L 반복 · ←/→ 1초 이동</p>
-</div>
-</div>
+  <p class="foot">PC 단축키 · Space 재생/정지 · A, B 지점 찍기 · L 반복 · ← → 1초 이동</p>
+</section>
 
 <script>
+function playUI(p){ $('playTxt').textContent=p?'Pause':'Play'; $('playIco').innerHTML=p?'<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>':'<path d="M6 4l15 8-15 8z"/>'; }
 const $=id=>document.getElementById(id);
 let mode='yt', yt=null, ytReady=false, vid=null, A=0, B=null, looping=true, gap=0, waiting=false, count=0, curKey='';
 
@@ -159,7 +264,7 @@ function makeYt(id){
   $('player').innerHTML='<div id="yt"></div>'; ytReady=false;
   yt=new YT.Player('yt',{videoId:id,playerVars:{playsinline:1,rel:0},events:{
     onReady:()=>{ytReady=true; buildSpeeds(); setRate(rate);},
-    onStateChange:e=>{ $('play').textContent=e.data===1?'⏸ 정지':'▶ 재생'; },
+    onStateChange:e=>{ playUI(e.data===1); },
     onError:e=>{ $('player').insertAdjacentHTML('beforeend','<div class="empty" style="background:#000c">재생 오류 ('+e.data+'). 업로더가 외부 재생을 막은 영상이거나, 파일을 더블클릭으로 연 경우예요.<br>로컬 서버로 열어 보세요.</div>'); }
   }});
 }
@@ -176,9 +281,9 @@ $('file').onchange=e=>{
   const isV=f.type.startsWith('video');
   $('player').innerHTML=''; vid=document.createElement(isV?'video':'audio');
   vid.src=URL.createObjectURL(f); vid.controls=true; vid.playsInline=true; vid.preservesPitch=true;
-  if(!isV){ vid.style.cssText='position:absolute;left:5%;right:5%;bottom:30%;width:90%'; $('player').innerHTML='<div class="empty">🎵 '+f.name.replace(/</g,'&lt;')+'</div>'; }
+  if(!isV){ vid.style.cssText='position:absolute;left:5%;right:5%;bottom:30%;width:90%'; $('player').innerHTML='<div class="empty"><b>Audio</b>'+f.name.replace(/</g,'&lt;')+'</div>'; }
   $('player').appendChild(vid);
-  vid.onplay=()=>$('play').textContent='⏸ 정지'; vid.onpause=()=>$('play').textContent='▶ 재생';
+  vid.onplay=()=>playUI(true); vid.onpause=()=>playUI(false);
   vid.onloadedmetadata=()=>P.rate(rate);
 };
 
@@ -186,7 +291,7 @@ function setTab(m){
   P.pause&&P.ready()&&P.pause(); mode=m;
   $('tabYt').classList.toggle('on',m==='yt'); $('tabFile').classList.toggle('on',m==='file');
   $('srcYt').style.display=m==='yt'?'flex':'none'; $('srcFile').style.display=m==='file'?'flex':'none';
-  yt=null; ytReady=false; vid=null; $('player').innerHTML='<div class="empty">'+(m==='yt'?'영상을 불러오면 여기에 나와요':'파일을 고르면 여기에 나와요')+'</div>';
+  yt=null; ytReady=false; vid=null; $('player').innerHTML='<div class="empty"><b>No Track</b>'+(m==='yt'?'링크를 불러오면 여기에 나와요':'파일을 고르면 여기에 나와요')+'</div>';
   setKey(''); resetAB(); buildSpeeds();
 }
 $('tabYt').onclick=()=>setTab('yt'); $('tabFile').onclick=()=>setTab('file');
@@ -204,7 +309,7 @@ document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{
 });
 $('toA').onclick=()=>P.seek(A);
 $('clear').onclick=resetAB;
-$('loop').onclick=()=>{ looping=!looping; $('loop').classList.toggle('on',looping); $('loop').textContent=looping?'🔁 반복 ON':'🔁 반복 OFF'; };
+$('loop').onclick=()=>{ looping=!looping; $('loop').classList.toggle('on',looping); $('loop').innerHTML=looping?'반복<br>ON':'반복<br>OFF'; };
 $('play').onclick=()=>{ if(!P.ready())return; if(P.playing()) P.pause(); else { if(B!=null&&(P.t()>=B||P.t()<A-0.5)) P.seek(A); P.play(); } };
 $('resetCount').onclick=()=>{count=0;$('count').textContent=0;};
 
@@ -235,25 +340,28 @@ function metroTick(){
   if(looping&&B!=null&&bt>=B-0.02) return;
   const delay=(bt-t)/r;
   if(delay>0.12) return;
-  clickAt(actx.currentTime+Math.max(0,delay), ((idx%beats)+beats)%beats===0);
+  const bi=((idx%beats)+beats)%beats; clickAt(actx.currentTime+Math.max(0,delay), bi===0); flashDot(bi,Math.max(0,delay)*1000);
   lastBeat=idx;
 }
 setInterval(metroTick,15);
 function setBpm(v){ bpm=Math.max(30,Math.min(260,Math.round(v))); $('bpm').textContent=bpm; lastBeat=null; }
 $('mBtn').onclick=()=>{
   try{ if(!actx) actx=new (window.AudioContext||window.webkitAudioContext)(); actx.resume(); }catch(e){}
-  mOn=!mOn; lastBeat=null; $('mBtn').classList.toggle('on',mOn); $('mBtn').textContent=mOn?'🔔 클릭 ON':'🔔 클릭 OFF';
+  mOn=!mOn; lastBeat=null; $('mBtn').classList.toggle('on',mOn); $('mBtn').textContent=mOn?'Click On':'Click Off';
 };
 document.querySelectorAll('[data-bpm]').forEach(b=>b.onclick=()=>setBpm(bpm+ +b.dataset.bpm));
 $('tap').onclick=()=>{ const now=performance.now(); taps=taps.filter(x=>now-x<3000); taps.push(now); if(taps.length>=2){ const d=(taps[taps.length-1]-taps[0])/(taps.length-1); setBpm(60000/d); } if(taps.length>6) taps.shift(); };
-[3,4,6].forEach(n=>{ const b=document.createElement('button'); b.textContent=n+'박'; b.onclick=()=>{ beats=n; document.querySelectorAll('#beatsRow button').forEach(x=>x.classList.toggle('on',x===b)); }; if(n===beats) b.classList.add('on'); $('beatsRow').appendChild(b); });
+[3,4,6].forEach(n=>{ const b=document.createElement('button'); b.textContent=n+'박'; b.onclick=()=>{ beats=n; buildDots(); document.querySelectorAll('#beatsRow button').forEach(x=>x.classList.toggle('on',x===b)); }; if(n===beats) b.classList.add('on'); $('beatsRow').appendChild(b); });
+function buildDots(){ $('dots').innerHTML=''; for(let k=0;k<beats;k++){ const d=document.createElement('span'); if(!k) d.className='acc'; $('dots').appendChild(d);} }
+buildDots();
+function flashDot(k,ms){ setTimeout(()=>{ const d=$('dots').children[k]; if(!d) return; d.classList.add('hit'); setTimeout(()=>d.classList.remove('hit'),90); },ms); }
 $('mVol').oninput=e=>mVol=+e.target.value;
 
 // ---- wake lock ----
 let wl=null;
-async function wake(){ if(!('wakeLock' in navigator)){ $('wakeStat').textContent='화면 꺼짐 방지: 이 브라우저는 지원 안 함'; return; }
-  try{ if(!wl){ wl=await navigator.wakeLock.request('screen'); wl.addEventListener('release',()=>{wl=null; $('wakeStat').textContent='화면 꺼짐 방지: 꺼짐 (화면을 한 번 누르면 다시 켜져요)';}); } $('wakeStat').textContent='화면 꺼짐 방지: 켜짐 ✓'; }
-  catch(e){ $('wakeStat').textContent='화면 꺼짐 방지: 화면을 한 번 누르면 켜져요'; } }
+async function wake(){ if(!('wakeLock' in navigator)){ $('wakeStat').innerHTML='화면 꺼짐 방지<br><b>지원 안 함</b>'; return; }
+  try{ if(!wl){ wl=await navigator.wakeLock.request('screen'); wl.addEventListener('release',()=>{wl=null; $('wakeStat').innerHTML='화면 꺼짐 방지<br><b>꺼짐 · 화면을 누르면 켜져요</b>';}); } $('wakeStat').innerHTML='화면 꺼짐 방지<br><b>켜짐</b>'; }
+  catch(e){ $('wakeStat').innerHTML='화면 꺼짐 방지<br><b>화면을 누르면 켜져요</b>'; } }
 wake();
 document.addEventListener('pointerdown',()=>{ if(!wl) wake(); });
 document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') wake(); });
@@ -277,6 +385,7 @@ function draw(t){
   $('cur').textContent=fmt(t); $('dur').textContent=fmt(d);
   $('aVal').textContent=fmt(A); $('bVal').textContent=fmt(B);
   if(d>0){
+    const step=d>240?10:d>90?5:1; $('bar').style.backgroundSize=(step/d*100)+'% 60%';
     $('head').style.left=(t/d*100)+'%';
     const e=B??t; $('seg').style.left=(A/d*100)+'%'; $('seg').style.width=Math.max(0,(e-A)/d*100)+'%';
     $('seg').style.opacity=B==null?.4:1;
@@ -297,7 +406,7 @@ function renderSaved(){
   const ul=$('saved'); ul.innerHTML=''; if(!curKey) return;
   (store()[curKey]||[]).forEach((s,i)=>{
     const li=document.createElement('li');
-    li.innerHTML='<span></span><button>불러오기</button><button>✕</button>';
+    li.innerHTML='<span></span><button>불러오기</button><button aria-label="삭제"><svg viewBox="0 0 14 14" fill="none"><path d="M2 2l10 10M12 2L2 12"/></svg></button>';
     li.querySelector('span').innerHTML=s.n.replace(/</g,'&lt;')+'<br><small>'+fmt(s.a)+' → '+fmt(s.b)+' · '+s.r+'x</small>';
     const [ld,del]=li.querySelectorAll('button');
     ld.onclick=()=>{ A=s.a; B=s.b; setRate(s.r); if(s.bpm) setBpm(s.bpm); P.seek(A); count=0; $('count').textContent=0; draw(); };
