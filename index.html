@@ -103,7 +103,7 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:
   <div class="player" id="player"><div class="empty" id="empty"><b>No Track</b>링크나 파일을 불러오면 여기에 나와요</div></div>
   <div class="tl">
     <div class="bar" id="bar"><div class="seg" id="seg"><i>A</i><i>B</i></div><div class="head" id="head"></div></div>
-    <div class="times"><span><span class="num" id="cur">0:00.0</span> 지금</span><span>전체 <span class="num" id="dur">0:00.0</span></span></div>
+    <div class="times"><span><span class="num" id="cur">00:00.00</span> 지금</span><span>전체 <span class="num" id="dur">00:00.00</span></span></div>
   </div>
 </section>
 
@@ -112,7 +112,7 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:
 .pt{padding:14px 0 0}
 .pt+.pt{border-left:1px solid var(--rule)}
 .pt .lb{padding:0 14px;font-size:12px;font-weight:700;display:flex;justify-content:space-between}
-.pt .v{padding:4px 14px 12px;font-size:min(52px,12.5vw);white-space:nowrap}
+.pt .v{padding:4px 14px 19px;font-size:min(44px,10.6vw);white-space:nowrap}
 .pt.b .v{color:var(--ink)}
 .pt.a{background:var(--paper)}
 .nudge{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--rule)}
@@ -137,7 +137,6 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:
 .modes button.on::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:var(--sig)}
 .modes button:not(.on):active{background:var(--paper2)}
 .pt.auto .v{color:var(--mute)}
-#barPanel .pt .v{font-size:min(44px,10.6vw);padding:4px 14px 19px}
 .bslide{height:94px;border-top:1px solid var(--rule);display:flex;flex-direction:column;justify-content:center;align-items:center;touch-action:none;cursor:ew-resize;user-select:none;-webkit-user-select:none}
 .bslide .num{font-size:52px;color:var(--sig);transition:transform .2s cubic-bezier(.16,1,.3,1)}
 .bslide small{font-size:11px;font-weight:700;color:var(--mute);margin-top:4px}
@@ -167,9 +166,9 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:
     <div class="ab">
       <div class="pt a">
         <div class="lb"><span>[ A 시작 ]</span></div>
-        <div class="v num" id="aVal2">0:00.0</div>
-        <div class="nudge fine"><button data-n="a,-1">−1</button><button data-n="a,-0.1">−0.1</button><button data-n="a,-0.05">−0.05</button><button data-n="a,-0.01">−0.01</button></div>
-        <div class="nudge fine"><button data-n="a,0.01">+0.01</button><button data-n="a,0.05">+0.05</button><button data-n="a,0.1">+0.1</button><button data-n="a,1">+1</button></div>
+        <div class="v num" id="aVal2">00:00.00</div>
+        <div class="nudge fine"><button data-n="a,-5">−5</button><button data-n="a,-1">−1</button><button data-n="a,-0.1">−0.1</button><button data-n="a,-0.01">−0.01</button></div>
+        <div class="nudge fine"><button data-n="a,0.01">+0.01</button><button data-n="a,0.1">+0.1</button><button data-n="a,1">+1</button><button data-n="a,5">+5</button></div>
       </div>
       <div class="pt b auto">
         <div class="lb"><span>[ B 끝 ]</span></div>
@@ -191,7 +190,7 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:
   <div class="ab">
     <div class="pt a">
       <div class="lb"><span>[ A 시작 ]</span></div>
-      <div class="v num" id="aVal">0:00.0</div>
+      <div class="v num" id="aVal">00:00.00</div>
       <div class="nudge"><button data-n="a,-10">−10</button><button data-n="a,-5">−5</button><button data-n="a,-1">−1</button><button data-n="a,-0.1">−0.1</button></div>
       <div class="nudge"><button data-n="a,0.1">+0.1</button><button data-n="a,1">+1</button><button data-n="a,5">+5</button><button data-n="a,10">+10</button></div>
     </div>
@@ -404,8 +403,9 @@ const P={
   mute(m){ if(mode==='yt'){ if(yt&&yt.mute) m?yt.mute():yt.unMute(); } else if(vid) vid.muted=m; }
 };
 
-const fmt2=s=>{ if(s==null||isNaN(s)) return '—'; const m=Math.floor(s/60), r=s-m*60; return m+':'+(r<10?'0':'')+r.toFixed(2); };
-const fmt=s=>{ if(s==null||isNaN(s)) return '—'; const m=Math.floor(s/60), r=s-m*60; return m+':'+(r<10?'0':'')+r.toFixed(1); };
+// 시간은 어디서나 MM:SS.cc (예: 01:05.30)
+const fmt=s=>{ if(s==null||isNaN(s)) return '—'; const c=Math.round(Math.max(0,s)*100), m=Math.floor(c/6000), r=c%6000; return String(m).padStart(2,'0')+':'+String(Math.floor(r/100)).padStart(2,'0')+'.'+String(r%100).padStart(2,'0'); };
+const fmt2=fmt;
 
 // ---- YouTube ----
 function ytId(u){ u=u.trim(); const m=u.match(/(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)([\w-]{11})/); return m?m[1]:(/^[\w-]{11}$/.test(u)?u:null); }
