@@ -911,7 +911,7 @@ $('importFile').onchange=async e=>{
 
 // ---- library: 내 폰(localStorage drumLib) + 공용 서버(LIB_API) ----
 // 항목 = 영상 하나의 1마디 첫 박(f) · 곡 BPM · 박자. 누르면 BPM 마디 모드로 A가 첫 박에 맞춰져요.
-const LIB_API=window.LOOP_LIB_API||'';   // 공용 서버 주소 (Cloudflare Worker). 비어 있으면 내 라이브러리만 써요.
+const LIB_API=window.LOOP_LIB_API||'https://loop-library.loop-band1.workers.dev';   // 공용 서버 주소 (Cloudflare Worker). 비어 있으면 내 라이브러리만 써요.
 const libGet=()=>{ try{ return JSON.parse(localStorage.getItem('drumLib')||'{}')||{}; }catch(e){ return {}; } };
 const libPut=o=>{ try{ localStorage.setItem('drumLib',JSON.stringify(o)); }catch(e){} };
 function libClean(v,e){ if(!/^[\w-]{11}$/.test(v)||!e) return null; const f=+e.f, b=+e.bpm, bt=Math.round(+e.beats);
