@@ -242,7 +242,7 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:
 .lockbar.on .lsw{background:var(--ink);color:var(--sig)}
 .lockbar.on .lsw i::after{transform:translateX(14px)}
 #secBody.locked{pointer-events:none}
-#secBody.locked .mark button,#secBody.locked .nudge button,#secBody.locked .modes button,#secBody.locked .bslide{opacity:.45}
+#secBody.locked .util button,#secBody.locked .mark button,#secBody.locked .nudge button,#secBody.locked .modes button,#secBody.locked .bslide{opacity:.45}
 #secBody.locked.fold{display:none}
 .seg.bars{background-image:linear-gradient(to right,rgba(17,17,17,.55) 1px,transparent 1px);background-repeat:repeat-x;background-position:1px 0}
 </style>
@@ -293,6 +293,10 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:
     <button id="setB">B <small>지금 찍기</small></button>
   </div>
   </div>
+  <div class="util">
+    <button id="toA">A로 돌아가기</button>
+    <button id="clear">구간 지우기</button>
+  </div>
   </div>
   <div class="barnav" id="barNav">
     <button id="prevBars" aria-label="이전 마디">◀</button>
@@ -323,10 +327,6 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:
   <div class="transport">
     <div class="pwrap"><button class="play" id="play"><svg viewBox="0 0 24 24" id="playIco"><path d="M6 4l15 8-15 8z"/></svg><span id="playTxt">Play</span></button><button class="link" id="link" role="switch" aria-checked="false" aria-label="재생할 때 클릭도 같이"><i></i>CLICK</button></div>
     <button class="loop" id="loop" aria-pressed="false">반복<br>OFF</button>
-  </div>
-  <div class="util">
-    <button id="toA">A로 돌아가기</button>
-    <button id="clear">구간 지우기</button>
   </div>
 </section>
 
