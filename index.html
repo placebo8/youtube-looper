@@ -134,8 +134,6 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:
 .pt.auto .v{color:var(--mute)}
 #barPanel .pt .v{padding-bottom:2px}
 .pt .cap{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 14px 10px;font-size:11px;font-weight:600;color:var(--mute)}
-#setA2{font:800 22px/1 var(--body);text-transform:none}
-#setA2 small{font-weight:700}
 .pt .lb em{font-style:normal;color:var(--mute)}
 .pt .lb em b{color:var(--ink);font-weight:800}
 .nudge.fine button{font-size:13px}
@@ -157,14 +155,14 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:
   <div id="barPanel">
     <div class="ab">
       <div class="pt a">
-        <div class="lb"><span>[ 시작 · 첫 박 ]</span></div>
+        <div class="lb"><span>[ A 시작 · 첫 박 ]</span></div>
         <div class="v num" id="aVal2">0:00.0</div>
         <div class="cap">첫 박에 맞춰 조절</div>
         <div class="nudge fine"><button data-n="a,-1">−1</button><button data-n="a,-0.1">−.1</button><button data-n="a,-0.05">−.05</button><button data-n="a,-0.01">−.01</button></div>
         <div class="nudge fine"><button data-n="a,0.01">+.01</button><button data-n="a,0.05">+.05</button><button data-n="a,0.1">+.1</button><button data-n="a,1">+1</button></div>
       </div>
       <div class="pt b auto">
-        <div class="lb"><span>[ 끝 · 자동 ]</span><em>BPM <b id="bpmB">100</b></em></div>
+        <div class="lb"><span>[ B 끝 · 자동 ]</span><em>BPM <b id="bpmB">100</b></em></div>
         <div class="v num" id="bVal2">—</div>
         <div class="cap">아래 버튼 = BPM 조절</div>
         <div class="nudge fine"><button data-bp="-5">−5</button><button data-bp="-1">−1</button><button data-bp="-0.5">−.5</button><button data-bp="-0.1">−.1</button></div>
@@ -174,7 +172,7 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:
     <div class="barsum"><span>마디 수</span><span id="barInfo"></span></div>
     <div class="seg-row" id="barsRow"></div>
     <div class="mark one" style="margin-top:14px;border-top:1px solid var(--rule)">
-      <button id="setA2">시작 <small>지금 찍기 · 마디 첫 박에서</small></button>
+      <button id="setA2">A <small>지금 찍기 · 마디 첫 박에서</small></button>
     </div>
     <div class="barnav">
       <button id="prevBars">◀ 이전 4마디</button>
@@ -452,8 +450,7 @@ function setLm(m){
   $('modeBar').classList.toggle('on',m==='bar'); $('modeAb').classList.toggle('on',m==='ab');
   $('modeBar').setAttribute('aria-checked',m==='bar'); $('modeAb').setAttribute('aria-checked',m==='ab');
   $('barPanel').hidden=m!=='bar'; $('abPanel').hidden=m!=='ab';
-  $('toA').textContent=m==='bar'?'시작으로 돌아가기':'A로 돌아가기';
-  draw();
+    draw();
 }
 function setBars(n){ bars=Math.max(1,Math.min(64,n)); saveMode(); syncB(); draw(); }
 [1,2,4,8,16].forEach(n=>{ const b=document.createElement('button'); b.textContent=n+'마디'; b.dataset.bars=n; b.onclick=()=>setBars(n); $('barsRow').appendChild(b); });
