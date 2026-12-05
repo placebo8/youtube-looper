@@ -132,7 +132,7 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:
 .empty{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:6px;color:#C9D1C3;font-size:13px;text-align:center;padding:20px;background:var(--ink)}
 .empty b{font:400 28px/1 var(--disp);color:var(--paper);text-transform:uppercase}
 .tl{padding:14px 16px 12px;border-bottom:1px solid var(--rule)}
-.bar{position:relative;height:56px;cursor:pointer;touch-action:none;background-image:linear-gradient(to right,rgba(17,17,17,.38) 1px,transparent 1px);background-size:10% 60%;background-position:0 100%;background-repeat:repeat-x;border-bottom:1px solid var(--rule)}
+.bar{position:relative;height:56px;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none;background-image:linear-gradient(to right,rgba(17,17,17,.38) 1px,transparent 1px);background-size:10% 60%;background-position:0 100%;background-repeat:repeat-x;border-bottom:1px solid var(--rule)}
 .seg{position:absolute;bottom:0;height:60%;background:var(--sig);opacity:0}
 .seg::before,.seg::after{content:"";position:absolute;bottom:0;height:155%;width:2px;background:var(--ink)}
 .seg::before{left:0}.seg::after{right:0}
@@ -834,10 +834,14 @@ function draw(t){
   }
 }
 // tap/drag on bar to seek
-(()=>{ const bar=$('bar'); let drag=false;
+(()=>{ const bar=$('bar'); let st=null, drag=false;   // 좌우로만 끌기: 세로로 밀면 페이지 스크롤
   const go=e=>{ const d=P.d(); if(!d)return; const r=bar.getBoundingClientRect(); const x=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)); P.seek(x*d); };
-  bar.onpointerdown=e=>{drag=true; bar.setPointerCapture(e.pointerId); go(e);};
-  bar.onpointermove=e=>drag&&go(e); bar.onpointerup=()=>drag=false;
+  bar.onpointerdown=e=>{ st={x:e.clientX,y:e.clientY}; drag=false; };
+  bar.onpointermove=e=>{ if(!st) return;
+    if(!drag){ const dx=Math.abs(e.clientX-st.x), dy=Math.abs(e.clientY-st.y); if(dx<6||dx<=dy) return; drag=true; try{bar.setPointerCapture(e.pointerId);}catch(_){} }
+    go(e); };
+  bar.onpointerup=e=>{ if(st&&!drag&&Math.abs(e.clientX-st.x)<10&&Math.abs(e.clientY-st.y)<10) go(e); st=null; drag=false; };
+  bar.onpointercancel=()=>{ st=null; drag=false; };
 })();
 
 // ---- saved sections ----
