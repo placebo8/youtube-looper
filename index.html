@@ -353,8 +353,6 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:
     <div class="rowlbl">목표 속도</div>
     <div class="seg-row" id="rampTo"></div>
   </div>
-  <div class="rowlbl">반복 전 준비 시간 · 영상 소리는 끄고 클릭만 들려요</div>
-  <div class="seg-row" id="gaps"></div>
   <div class="count"><span style="font-size:12px;font-weight:700">반복 횟수<br><span class="num" id="count">0</span></span><button id="resetCount">횟수 초기화</button></div>
 </section>
 
@@ -755,7 +753,6 @@ async function wake(){ if(!('wakeLock' in navigator)){ $('wakeStat').innerHTML='
 wake();
 document.addEventListener('pointerdown',()=>{ if(!wl) wake(); });
 document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') wake(); });
-[0,1,2,3].forEach(g=>{ const b=document.createElement('button'); b.textContent=g?g+'초':'없음'; b.onclick=()=>{gap=g; document.querySelectorAll('#gaps button').forEach(x=>x.classList.toggle('on',x===b));}; if(!g)b.classList.add('on'); $('gaps').appendChild(b); });
 
 // ---- loop engine ----
 // 40ms마다 확인만 하면 B를 최대 40ms(+YouTube 시간 오차)만큼 지나쳐서 돌아간다.
@@ -769,9 +766,7 @@ function jumpToA(){
   lastJump=performance.now();
   count++; $('count').textContent=count;
   if(ramp&&count%rampEvery===0&&rate<rampTo-0.001) setRate(nextRate());
-  // 멈추지 않고 A보다 조금 앞에서 소리만 끈 채 재생 → YouTube 멈춤 화면이 안 뜨고, 그동안 클릭이 카운트인 역할
-  if(gap){ pre=true; P.mute(true); P.seek(Math.max(0,A-gap*(realRate()||1))); }
-  else P.seek(A);
+  P.seek(A);
 }
 setInterval(()=>{
   if(!P.ready()) return;
