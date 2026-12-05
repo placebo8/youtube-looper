@@ -59,7 +59,10 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:
 .field{display:flex;align-items:stretch}
 .field input[type=text]{flex:1;min-width:0;background:transparent;border:0;padding:15px 16px;font-size:16px;font-weight:600}
 .field input::placeholder{color:var(--mute);font-weight:500}
-.field>button{background:var(--sig);border:0;border-left:1px solid var(--rule);padding:0 18px;font-weight:800;font-size:14px}
+.field>button.clr{background:none;border:0;padding:0;width:44px;flex:none;display:flex;align-items:center;justify-content:center;color:var(--ink)}
+.field>button.clr[hidden]{display:none}
+.field>button.clr svg{width:16px;height:16px}
+.field>button:not(.clr){background:var(--sig);border:0;border-left:1px solid var(--rule);padding:0 18px;font-weight:800;font-size:14px}
 .field input[type=file]{padding:14px 16px;font-size:14px;width:100%}
 .field input[type=file]::file-selector-button{background:var(--ink);color:var(--paper);border:0;padding:9px 14px;margin-right:12px;font-weight:700}
 </style>
@@ -70,6 +73,7 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:
   </div>
   <div id="srcYt" class="field">
     <input type="text" id="url" placeholder="링크 붙여넣기" inputmode="url" autocomplete="off">
+    <button id="urlClr" class="clr" type="button" aria-label="링크 지우기" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2L14 14M14 2L2 14" stroke="currentColor" stroke-width="2.6" stroke-linecap="square" fill="none"/></svg></button>
     <button id="load">불러오기</button>
   </div>
   <div id="srcFile" class="field" style="display:none">
@@ -411,8 +415,12 @@ function makeYt(id){
     onError:e=>{ $('player').insertAdjacentHTML('beforeend','<div class="empty" style="background:#000c">재생 오류 ('+e.data+'). 업로더가 외부 재생을 막은 영상이거나, 파일을 더블클릭으로 연 경우예요.<br>로컬 서버로 열어 보세요.</div>'); }
   }});
 }
+const syncClr=()=>{ $('urlClr').hidden=!$('url').value; };
+$('url').addEventListener('input',syncClr);
+$('urlClr').addEventListener('pointerdown',e=>e.preventDefault()); // keep keyboard/focus in the field
+$('urlClr').onclick=()=>{ const u=$('url'); u.value=''; u.placeholder='링크 붙여넣기'; syncClr(); u.focus(); };
 $('load').onclick=()=>{
-  const id=ytId($('url').value); if(!id){ $('url').value=''; $('url').placeholder='링크를 인식하지 못했어요'; return; }
+  const id=ytId($('url').value); if(!id){ $('url').value=''; $('url').placeholder='링크를 인식하지 못했어요'; syncClr(); return; }
   setKey('yt:'+id); resetAB();
   if(window.YT&&YT.Player) makeYt(id); else { pendingId=id; loadApi(); }
 };
@@ -766,7 +774,7 @@ $('shareBtn').onclick=async()=>{
   const q=new URLSearchParams(location.search), id=q.get('v')&&ytId(q.get('v')); if(!id) return;
   const a=Math.max(0,parseT(q.get('a'))||0); let b=parseT(q.get('b')); if(b!=null&&b<=a+0.2) b=null;
   const r=+q.get('r'), bp=+q.get('bpm');
-  startAt=a; $('url').value='https://youtu.be/'+id; $('load').click();
+  startAt=a; $('url').value='https://youtu.be/'+id; syncClr(); $('load').click();
   A=a; B=b; if(avail().includes(r)) setRate(r);
   const bs=+q.get('bars'), bt=+q.get('bt');
   if(q.get('m')==='bar'&&bs>=1&&bs<=64){ bars=Math.round(bs); if(bt>=2&&bt<=7&&bt!==beats) $('beatsRow').querySelector('[data-b="'+Math.round(bt)+'"]')?.click(); }
