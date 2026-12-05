@@ -1,0 +1,11 @@
+name = "loop-library"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "loop-library"
+database_id = "87be93c5-40c7-43d7-ae07-fc35fb4ccf1e"
+
+[vars]
+ALLOWED_ORIGINS = "https://placebo8.github.io,http://localhost:8000,http://127.0.0.1:8000"
