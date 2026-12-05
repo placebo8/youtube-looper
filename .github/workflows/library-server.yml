@@ -29,7 +29,7 @@ jobs:
           id=$($W d1 list --json | jq -r '.[] | select(.name=="loop-library") | .uuid')
           if [ -z "$id" ]; then $W d1 create loop-library; id=$($W d1 list --json | jq -r '.[] | select(.name=="loop-library") | .uuid'); fi
           [ -n "$id" ] || { echo "::error::D1 데이터베이스를 만들지 못했어요"; exit 1; }
-          sed -i "s/DATABASE_ID/$id/" wrangler.toml
+          sed -i -E "s/database_id = \"[^\"]*\"/database_id = \"$id\"/" wrangler.toml
       - name: Apply schema
         if: steps.chk.outputs.ok == '1'
         run: $W d1 execute loop-library --remote --file=schema.sql --yes
