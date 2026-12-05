@@ -184,6 +184,10 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:
 .bpmrow button:active{background:var(--sig);color:var(--ink)}
 .bpmrow>div{text-align:center;border-left:1px solid #3A3D38;border-right:1px solid #3A3D38;height:96px;display:flex;flex-direction:column;justify-content:center}
 .bpmrow .num{font-size:72px;color:var(--sig)}
+#bpmDrag{touch-action:none;cursor:ew-resize;user-select:none;-webkit-user-select:none}
+#bpmDrag.drag{background:#1F211E}
+#bpmDrag.drag .num{transform:scale(1.06)}
+.bpmrow .num{transition:transform .2s cubic-bezier(.16,1,.3,1)}
 .bpmrow small{font-size:11px;font-weight:700;color:#C9D1C3;margin-top:4px}
 .dots{display:grid;gap:16px;padding:26px 28px 10px}
 .dots button{width:100%;max-width:58px;aspect-ratio:1;justify-self:center;border-radius:50%;background:none;border:3px solid var(--paper);color:var(--paper);position:relative;display:grid;place-items:center;transition:background .3s cubic-bezier(.16,1,.3,1),transform .3s cubic-bezier(.16,1,.3,1)}
@@ -219,7 +223,7 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:
   <div class="sec"><h2>Click</h2><p>곡의 원래 BPM · 배속을 따라가요</p></div>
   <div class="bpmrow">
     <button data-bpm="-5">−5</button><button data-bpm="-1">−1</button>
-    <div><span class="num" id="bpm">100</span><small>BPM</small></div>
+    <div id="bpmDrag"><span class="num" id="bpm">100</span><small>‹ 밀어서 조절 ›</small></div>
     <button data-bpm="1">+1</button><button data-bpm="5">+5</button>
   </div>
   <div class="dots" id="dots"></div>
@@ -411,7 +415,20 @@ function metroTick(){
 }
 setInterval(metroTick,15);
 function restartClock(){ clk.mode=null; clk.last=null; }
-function setBpm(v){ bpm=Math.max(30,Math.min(260,Math.round(v))); $('bpm').textContent=bpm; restartClock(); savePrefs(); }
+function setBpm(v){
+  const nb=Math.max(30,Math.min(260,Math.round(v))); if(nb===bpm) return;
+  // 흐르던 클릭을 끊지 않고 새 템포로 이어 가기
+  const n=SUBS[sub].length, so=60/bpm/n, sn=60/nb/n;
+  if(clk.last!=null){ if(clk.mode==='free') clk.free0+=clk.last*(so-sn); else clk.last=Math.floor(clk.last*so/sn+1e-6); }
+  bpm=nb; $('bpm').textContent=bpm; savePrefs();
+}
+// 숫자를 좌우로 밀어서 BPM 조절 (8px마다 1)
+(()=>{ const el=$('bpmDrag'); let x0=null, b0=0;
+  el.onpointerdown=e=>{ x0=e.clientX; b0=bpm; el.setPointerCapture(e.pointerId); el.classList.add('drag'); };
+  el.onpointermove=e=>{ if(x0===null) return; setBpm(b0+Math.round((e.clientX-x0)/8)); };
+  const end=()=>{ x0=null; el.classList.remove('drag'); };
+  el.onpointerup=end; el.onpointercancel=end;
+})();
 $('mBtn').onclick=()=>{
   ensureAudio(); mOn=!mOn; restartClock();
   $('mBtn').classList.toggle('on',mOn); $('mBtn').textContent=mOn?'Click On':'Click Off';
