@@ -66,8 +66,6 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:
 <style>
 .player{position:relative;aspect-ratio:16/9;background:var(--ink)}
 .player iframe,.player video,#yt{position:absolute;inset:0;width:100%;height:100%;border:0}
-.shield{position:absolute;inset:0;z-index:2;display:none}
-.shield.on{display:block}
 .empty{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:6px;color:#C9D1C3;font-size:13px;text-align:center;padding:20px;background:var(--ink)}
 .empty b{font:400 28px/1 var(--disp);color:var(--paper);text-transform:uppercase}
 .tl{padding:14px 16px 12px;border-bottom:1px solid var(--rule)}
@@ -286,11 +284,10 @@ let apiLoaded=false, pendingId=null;
 function loadApi(){ if(apiLoaded) return; apiLoaded=true; const s=document.createElement('script'); s.src='https://www.youtube.com/iframe_api'; document.head.appendChild(s); }
 window.onYouTubeIframeAPIReady=()=>{ if(pendingId) makeYt(pendingId); };
 function makeYt(id){
-  $('player').innerHTML='<div id="yt"></div><div class="shield" id="shield"></div>'; ytReady=false;
-  $('shield').onclick=()=>$('play').click();
-  yt=new YT.Player('yt',{videoId:id,playerVars:{playsinline:1,rel:0,controls:0,disablekb:1,fs:0,iv_load_policy:3,modestbranding:1},events:{
+  $('player').innerHTML='<div id="yt"></div>'; ytReady=false;
+  yt=new YT.Player('yt',{videoId:id,playerVars:{playsinline:1,rel:0},events:{
     onReady:()=>{ytReady=true; buildSpeeds(); setRate(rate);},
-    onStateChange:e=>{ playUI(e.data===1); if(e.data===1&&$('shield')) $('shield').classList.add('on'); },
+    onStateChange:e=>{ playUI(e.data===1); },
     onError:e=>{ $('player').insertAdjacentHTML('beforeend','<div class="empty" style="background:#000c">재생 오류 ('+e.data+'). 업로더가 외부 재생을 막은 영상이거나, 파일을 더블클릭으로 연 경우예요.<br>로컬 서버로 열어 보세요.</div>'); }
   }});
 }
