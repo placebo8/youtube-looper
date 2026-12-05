@@ -103,15 +103,15 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:
 </section>
 
 <style>
-.ab{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--rule)}
+.ab{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-bottom:1px solid var(--rule)}
 .pt{padding:14px 0 0}
 .pt+.pt{border-left:1px solid var(--rule)}
 .pt .lb{padding:0 14px;font-size:12px;font-weight:700;display:flex;justify-content:space-between}
-.pt .v{padding:4px 14px 12px;font-size:52px}
+.pt .v{padding:4px 14px 12px;font-size:min(52px,12.5vw);white-space:nowrap}
 .pt.b .v{color:var(--ink)}
 .pt.a{background:var(--paper)}
-.nudge{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--rule)}
-.nudge button{background:none;border:0;border-right:1px solid var(--rule);height:46px;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+.nudge{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--rule)}
+.nudge button{min-width:0;padding:0;white-space:nowrap;background:none;border:0;border-right:1px solid var(--rule);height:46px;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
 .nudge button:last-child{border-right:0}
 .nudge+.nudge{border-top:1px solid var(--rule)}
 .nudge button:active{background:var(--ink);color:var(--paper)}
@@ -136,7 +136,8 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:
 .pt .cap{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 14px 10px;font-size:11px;font-weight:600;color:var(--mute)}
 .pt .lb em{font-style:normal;color:var(--mute)}
 .pt .lb em b{color:var(--ink);font-weight:800}
-.nudge.fine button{font-size:13px}
+.nudge.fine button{font-size:13px;letter-spacing:-.02em}
+@media (max-width:400px){.nudge.fine button{font-size:12px}}
 .barsum{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:12px 16px 6px;font-size:12px;font-weight:700}
 .barsum span:last-child{color:var(--mute);font-weight:600;text-align:right}
 #barsRow button.step{flex:0 0 52px;min-width:52px}
