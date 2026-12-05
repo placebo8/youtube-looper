@@ -590,12 +590,12 @@ function setBpm(v){
   // 흐르던 클릭을 끊지 않고 새 템포로 이어 가기
   const n=SUBS[sub].length, so=60/bpm/n, sn=60/nb/n;
   if(clk.last!=null){ if(clk.mode==='free') clk.free0+=clk.last*(so-sn); else clk.last=Math.floor(clk.last*so/sn+1e-6); }
-  bpm=nb; $('bpm').textContent=fmtBpm(bpm); savePrefs(); syncB(); draw();
+  bpm=nb; $('bpm').textContent=Math.round(bpm); savePrefs(); syncB(); draw();
 }
 function fmtBpm(b){ return Number.isInteger(b)?String(b):b.toFixed(1); }
 // 숫자를 좌우로 밀어서 BPM 조절 (8px마다 1)
 (()=>{ const el=$('bpmDrag'); let x0=null, b0=0;
-  el.onpointerdown=e=>{ x0=e.clientX; b0=bpm; el.setPointerCapture(e.pointerId); el.classList.add('drag'); };
+  el.onpointerdown=e=>{ x0=e.clientX; b0=Math.round(bpm); el.setPointerCapture(e.pointerId); el.classList.add('drag'); };
   el.onpointermove=e=>{ if(x0===null) return; setBpm(b0+Math.round((e.clientX-x0)/8)); };
   const end=()=>{ x0=null; el.classList.remove('drag'); };
   el.onpointerup=end; el.onpointercancel=end;
@@ -604,7 +604,7 @@ $('mBtn').onclick=()=>{
   ensureAudio(); mOn=!mOn; restartClock();
   $('mBtn').classList.toggle('on',mOn); $('mBtn').textContent=mOn?'Click On':'Click Off';
 };
-document.querySelectorAll('[data-bpm]').forEach(b=>b.onclick=()=>setBpm(bpm+ +b.dataset.bpm));
+document.querySelectorAll('[data-bpm]').forEach(b=>b.onclick=()=>setBpm(Math.round(bpm)+ +b.dataset.bpm));  // Click 쪽은 정수로만
 $('tap').onclick=()=>{ ensureAudio(); const now=performance.now(); taps=taps.filter(x=>now-x<3000); taps.push(now); if(taps.length>=2){ const d=(taps[taps.length-1]-taps[0])/(taps.length-1); setBpm(Math.round(60000/d)); } if(taps.length>6) taps.shift(); };
 
 // 박자(한 마디 박 수)
@@ -644,7 +644,7 @@ function buildDots(){
 }
 buildDots();
 function flashDot(k,ms){ setTimeout(()=>{ const d=$('dots').children[k]; if(!d) return; d.classList.add('hit'); setTimeout(()=>d.classList.remove('hit'),110); },ms); }
-$('bpm').textContent=fmtBpm(bpm); $('mVol').value=mVol;
+$('bpm').textContent=Math.round(bpm); $('mVol').value=mVol;
 $('mVol').oninput=e=>{ mVol=+e.target.value; savePrefs(); };
 document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'&&actx&&mOn) actx.resume(); });
 
