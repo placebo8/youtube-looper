@@ -103,15 +103,15 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:
 </section>
 
 <style>
-.ab{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--rule)}
+.ab{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-bottom:1px solid var(--rule)}
 .pt{padding:14px 0 0}
 .pt+.pt{border-left:1px solid var(--rule)}
 .pt .lb{padding:0 14px;font-size:12px;font-weight:700;display:flex;justify-content:space-between}
-.pt .v{padding:4px 14px 12px;font-size:52px}
+.pt .v{padding:4px 14px 12px;font-size:min(52px,12.5vw);white-space:nowrap}
 .pt.b .v{color:var(--ink)}
 .pt.a{background:var(--paper)}
-.nudge{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--rule)}
-.nudge button{background:none;border:0;border-right:1px solid var(--rule);height:46px;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+.nudge{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--rule)}
+.nudge button{min-width:0;padding:0;white-space:nowrap;background:none;border:0;border-right:1px solid var(--rule);height:46px;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
 .nudge button:last-child{border-right:0}
 .nudge+.nudge{border-top:1px solid var(--rule)}
 .nudge button:active{background:var(--ink);color:var(--paper)}
@@ -136,7 +136,8 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:
 .pt .cap{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 14px 10px;font-size:11px;font-weight:600;color:var(--mute)}
 .pt .lb em{font-style:normal;color:var(--mute)}
 .pt .lb em b{color:var(--ink);font-weight:800}
-.nudge.fine button{font-size:13px}
+.nudge.fine button{font-size:13px;letter-spacing:-.02em}
+@media (max-width:400px){.nudge.fine button{font-size:12px}}
 .barsum{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:12px 16px 6px;font-size:12px;font-weight:700}
 .barsum span:last-child{color:var(--mute);font-weight:600;text-align:right}
 #barsRow button.step{flex:0 0 52px;min-width:52px}
@@ -215,7 +216,7 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:
 <section>
   <div class="transport">
     <button class="play" id="play"><svg viewBox="0 0 24 24" id="playIco"><path d="M6 4l15 8-15 8z"/></svg><span id="playTxt">Play</span></button>
-    <button class="loop on" id="loop">반복<br>ON</button>
+    <button class="loop" id="loop" aria-pressed="false">반복<br>OFF</button>
   </div>
   <div class="util">
     <button id="toA">A로 돌아가기</button>
@@ -379,7 +380,7 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:
 <script>
 function playUI(p){ $('playTxt').textContent=p?'Pause':'Play'; $('playIco').innerHTML=p?'<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>':'<path d="M6 4l15 8-15 8z"/>'; }
 const $=id=>document.getElementById(id);
-let mode='yt', yt=null, ytReady=false, vid=null, A=0, B=null, looping=true, gap=0, waiting=false, count=0, curKey='';
+let mode='yt', yt=null, ytReady=false, vid=null, A=0, B=null, looping=false, gap=0, waiting=false, count=0, curKey='';
 
 // ---- player abstraction ----
 const P={
@@ -465,9 +466,9 @@ $('prevBars').onclick=()=>moveBars(-1); $('nextBars').onclick=()=>moveBars(1);
 $('modeBar').onclick=()=>setLm('bar'); $('modeAb').onclick=()=>setLm('ab');
 document.querySelectorAll('[data-bp]').forEach(b=>b.onclick=()=>{ setBpm(bpm+ +b.dataset.bp); if(B!=null&&P.ready()) P.seek(Math.max(A,B-2)); });
 
-function resetAB(){ A=0; B=null; syncB(); count=0; $('count').textContent=0; draw(); }
-function setA(){ if(!P.ready())return; A=P.t(); if(lm==='bar') syncB(); else if(B!=null&&B<=A) B=null; draw(); }
-function setB(){ if(lm==='bar'||!P.ready())return; const t=P.t(); if(t<=A+0.2) return; B=t; draw(); P.seek(A); }
+function resetAB(){ A=0; B=null; syncB(); setLoop(false); count=0; $('count').textContent=0; draw(); }
+function setA(){ if(!P.ready())return; A=P.t(); if(lm==='bar'){ syncB(); setLoop(true); } else if(B!=null&&B<=A) B=null; draw(); }
+function setB(){ if(lm==='bar'||!P.ready())return; const t=P.t(); if(t<=A+0.2) return; B=t; setLoop(true); draw(); P.seek(A); }
 $('setA').onclick=setA; $('setA2').onclick=setA; $('setB').onclick=setB;
 document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{
   const [w,v]=b.dataset.n.split(','); const d=P.d()||1e9;
@@ -477,7 +478,9 @@ document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{
 });
 $('toA').onclick=()=>P.seek(A);
 $('clear').onclick=resetAB;
-$('loop').onclick=()=>{ looping=!looping; $('loop').classList.toggle('on',looping); $('loop').innerHTML=looping?'반복<br>ON':'반복<br>OFF'; };
+// 반복은 기본 OFF. 구간이 완성되는 순간(BPM 마디: A 찍기, A-B: B 찍기, 저장 구간·공유 링크 불러오기) 자동으로 ON, 구간 지우기면 OFF
+function setLoop(on){ looping=on; $('loop').classList.toggle('on',on); $('loop').setAttribute('aria-pressed',on); $('loop').innerHTML=on?'반복<br>ON':'반복<br>OFF'; }
+$('loop').onclick=()=>setLoop(!looping);
 $('play').onclick=()=>{ if(mOn) ensureAudio(); if(!P.ready())return; if(P.playing()) P.pause(); else { if(B!=null&&(P.t()>=B||P.t()<A-0.5)) P.seek(A); P.play(); } };
 $('resetCount').onclick=()=>{count=0;$('count').textContent=0;};
 
@@ -587,12 +590,12 @@ function setBpm(v){
   // 흐르던 클릭을 끊지 않고 새 템포로 이어 가기
   const n=SUBS[sub].length, so=60/bpm/n, sn=60/nb/n;
   if(clk.last!=null){ if(clk.mode==='free') clk.free0+=clk.last*(so-sn); else clk.last=Math.floor(clk.last*so/sn+1e-6); }
-  bpm=nb; $('bpm').textContent=fmtBpm(bpm); savePrefs(); syncB(); draw();
+  bpm=nb; $('bpm').textContent=Math.round(bpm); savePrefs(); syncB(); draw();
 }
 function fmtBpm(b){ return Number.isInteger(b)?String(b):b.toFixed(1); }
 // 숫자를 좌우로 밀어서 BPM 조절 (8px마다 1)
 (()=>{ const el=$('bpmDrag'); let x0=null, b0=0;
-  el.onpointerdown=e=>{ x0=e.clientX; b0=bpm; el.setPointerCapture(e.pointerId); el.classList.add('drag'); };
+  el.onpointerdown=e=>{ x0=e.clientX; b0=Math.round(bpm); el.setPointerCapture(e.pointerId); el.classList.add('drag'); };
   el.onpointermove=e=>{ if(x0===null) return; setBpm(b0+Math.round((e.clientX-x0)/8)); };
   const end=()=>{ x0=null; el.classList.remove('drag'); };
   el.onpointerup=end; el.onpointercancel=end;
@@ -601,7 +604,7 @@ $('mBtn').onclick=()=>{
   ensureAudio(); mOn=!mOn; restartClock();
   $('mBtn').classList.toggle('on',mOn); $('mBtn').textContent=mOn?'Click On':'Click Off';
 };
-document.querySelectorAll('[data-bpm]').forEach(b=>b.onclick=()=>setBpm(bpm+ +b.dataset.bpm));
+document.querySelectorAll('[data-bpm]').forEach(b=>b.onclick=()=>setBpm(Math.round(bpm)+ +b.dataset.bpm));  // Click 쪽은 정수로만
 $('tap').onclick=()=>{ ensureAudio(); const now=performance.now(); taps=taps.filter(x=>now-x<3000); taps.push(now); if(taps.length>=2){ const d=(taps[taps.length-1]-taps[0])/(taps.length-1); setBpm(Math.round(60000/d)); } if(taps.length>6) taps.shift(); };
 
 // 박자(한 마디 박 수)
@@ -641,7 +644,7 @@ function buildDots(){
 }
 buildDots();
 function flashDot(k,ms){ setTimeout(()=>{ const d=$('dots').children[k]; if(!d) return; d.classList.add('hit'); setTimeout(()=>d.classList.remove('hit'),110); },ms); }
-$('bpm').textContent=fmtBpm(bpm); $('mVol').value=mVol;
+$('bpm').textContent=Math.round(bpm); $('mVol').value=mVol;
 $('mVol').oninput=e=>{ mVol=+e.target.value; savePrefs(); };
 document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'&&actx&&mOn) actx.resume(); });
 
@@ -724,7 +727,7 @@ function renderSaved(){
     li.querySelector('span').innerHTML=s.n.replace(/</g,'&lt;')+'<br><small>'+(s.m==='bar'?fmt2(s.a)+' · '+s.bars+'마디 · '+fmtBpm(s.bpm)+' BPM':fmt(s.a)+' → '+fmt(s.b))+' · '+s.r+'x</small>';
     const [ld,del]=li.querySelectorAll('button');
     ld.onclick=()=>{ A=s.a; B=s.b; setRate(s.r); if(s.m==='bar'&&s.bars){ bars=s.bars; if(s.beats&&s.beats!==beats) $('beatsRow').querySelector('[data-b="'+s.beats+'"]')?.click(); }
-      if(s.bpm) setBpm(s.bpm); setLm(s.m==='bar'?'bar':'ab'); P.seek(A); count=0; $('count').textContent=0; draw(); };
+      if(s.bpm) setBpm(s.bpm); setLm(s.m==='bar'?'bar':'ab'); setLoop(true); P.seek(A); count=0; $('count').textContent=0; draw(); };
     del.onclick=()=>{ const o=store(); o[curKey].splice(i,1); put(o); renderSaved(); };
     ul.appendChild(li);
   });
@@ -767,7 +770,7 @@ $('shareBtn').onclick=async()=>{
   A=a; B=b; if(avail().includes(r)) setRate(r);
   const bs=+q.get('bars'), bt=+q.get('bt');
   if(q.get('m')==='bar'&&bs>=1&&bs<=64){ bars=Math.round(bs); if(bt>=2&&bt<=7&&bt!==beats) $('beatsRow').querySelector('[data-b="'+Math.round(bt)+'"]')?.click(); }
-  if(bp>=30&&bp<=260) setBpm(bp); setLm(q.get('m')==='bar'?'bar':q.get('b')?'ab':lm);
+  if(bp>=30&&bp<=260) setBpm(bp); setLm(q.get('m')==='bar'?'bar':q.get('b')?'ab':lm); if(B!=null) setLoop(true);
   history.replaceState(null,'',location.pathname);
   toast('공유받은 구간을 불러왔어요 · Play를 누르세요');
 })();
