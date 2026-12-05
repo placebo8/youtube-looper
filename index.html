@@ -185,6 +185,11 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:
 @media (max-width:400px){.nudge.fine button{font-size:12px}}
 #barsRow button{flex:1 1 0;min-width:0;padding:0}
 .mark.one{grid-template-columns:1fr}
+.mark.beat{grid-template-columns:64px minmax(0,1fr) 64px}
+.mark.beat .bt{background:var(--paper);flex-direction:column;gap:5px;font:800 18px/1 var(--body);color:var(--ink)}
+.mark.beat .bt small{font:800 10px/1 var(--body);letter-spacing:.04em;color:var(--mute)}
+.mark.beat .bt:active{background:var(--ink);color:var(--paper)}
+.mark.beat .bt:disabled{opacity:.35}
 .barnav{display:grid;grid-template-columns:64px minmax(0,1fr) 64px;border-bottom:1px solid var(--rule);border-top:1px solid var(--rule);margin-top:14px}
 .barnav button{background:none;border:0;height:72px;font-weight:800;font-size:18px;color:var(--ink)}
 .barnav button+button{border-left:1px solid var(--rule)}
@@ -235,8 +240,10 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:
       <button id="barPick" aria-haspopup="dialog"><span class="num" id="barRange">—</span><small id="barLenTxt">4 BARS ▾</small></button>
       <button id="nextBars" aria-label="다음 마디">▶</button>
     </div>
-    <div class="mark one">
-      <button id="setA2">A <small>지금 찍기 · 마디 첫 박에서</small></button>
+    <div class="mark beat">
+      <button class="bt" id="beatPrev" aria-label="1박을 한 박 앞으로">◀<small>BEAT</small></button>
+      <button id="setA2">A <small>지금 찍기</small></button>
+      <button class="bt" id="beatNext" aria-label="1박을 한 박 뒤로">▶<small>BEAT</small></button>
     </div>
   </div>
   <div id="abPanel">
@@ -565,6 +572,10 @@ function buildGrid(){
 function openSheet(){ buildGrid(); draw(); $('sheet').hidden=false; }
 function closeSheet(){ $('sheet').hidden=true; }
 $('barPick').onclick=openSheet; $('shBg').onclick=closeSheet; $('shClose').onclick=closeSheet;
+// 1박 옮기기: 박 격자는 그대로, 어느 박이 1박인지만 한 박씩 바꿈 (A도 같이 움직여 지금 마디를 유지)
+function shiftBeat(dir){ if(B1==null) return; const d=dir*60/bpm; if(A+d<0) return;
+  B1+=d; A=Math.round((A+d)*1000)/1000; syncB(); count=0; $('count').textContent=0; P.seek(A); buildGrid(); draw(); }
+$('beatPrev').onclick=()=>shiftBeat(-1); $('beatNext').onclick=()=>shiftBeat(1);
 $('setBar1').onclick=()=>{ B1=A; buildGrid(); draw(); toast('지금 A가 1마디예요'); };
 $('prevBars').onclick=()=>moveBars(-1); $('nextBars').onclick=()=>moveBars(1);
 $('modeBar').onclick=()=>setLm('bar'); $('modeAb').onclick=()=>setLm('ab');
@@ -802,6 +813,7 @@ function draw(t){
   const L=barLen(), dd=P.d(), cut=lm==='bar'&&dd&&A+L>dd+0.01;
   document.querySelectorAll('#barsRow [data-bars]').forEach(b=>b.classList.toggle('on',+b.dataset.bars===bars));
   const n1=barNo(A); $('barRange').textContent=n1==null?(B==null?'—':'BAR ?'):(bars>1?n1+' – '+(n1+bars-1):'BAR '+n1);
+  $('beatPrev').disabled=$('beatNext').disabled=B1==null;
   $('barLenTxt').textContent=bars+(bars>1?' BARS':' BAR')+(cut?' · 끝에서 잘림':'')+' ▾';
   $('seg').classList.toggle('bars',lm==='bar'&&B!=null&&bars>1);
   if(lm==='bar'&&B!=null&&B>A) $('seg').style.backgroundSize=(Math.min(100,L/(B-A)*100/bars))+'% 100%';
