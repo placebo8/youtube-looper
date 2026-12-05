@@ -421,7 +421,7 @@ $('tap').onclick=()=>{ ensureAudio(); const now=performance.now(); taps=taps.fil
 
 // 박자(한 마디 박 수)
 [2,3,4,5,6,7].forEach(n=>{ const b=document.createElement('button'); b.textContent=n+'박'; b.dataset.b=n;
-  b.onclick=()=>{ beats=n; buildDots(); restartClock(); savePrefs(); markBeats(); }; $('beatsRow').appendChild(b); });
+  b.onclick=()=>{ beats=n; buildDots(); savePrefs(); markBeats(); }; $('beatsRow').appendChild(b); });
 function markBeats(){ document.querySelectorAll('#beatsRow button').forEach(x=>x.classList.toggle('on',+x.dataset.b===beats)); }
 markBeats();
 
@@ -438,7 +438,9 @@ function noteSVG(p){
   return `<svg viewBox="0 0 64 46" aria-hidden="true">${s}</svg>`;
 }
 SUBS.forEach((p,i)=>{ const b=document.createElement('button'); b.innerHTML=noteSVG(p); b.dataset.s=i; b.setAttribute('aria-label',SUB_NAMES[i]);
-  b.onclick=()=>{ sub=i; restartClock(); savePrefs(); markSubs(); }; $('subRow').appendChild(b); });
+  b.onclick=()=>{ const n0=SUBS[sub].length, n1=SUBS[i].length; sub=i;
+    if(clk.last!=null) clk.last=Math.floor(clk.last*n1/n0+1e-6); // 흐르던 박을 그대로 이어서 새 쪼개기로 계속
+    savePrefs(); markSubs(); }; $('subRow').appendChild(b); });
 function markSubs(){ document.querySelectorAll('#subRow button').forEach(x=>x.classList.toggle('on',+x.dataset.s===sub)); }
 markSubs();
 
