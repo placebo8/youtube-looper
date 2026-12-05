@@ -1,0 +1,42 @@
+# 공용 라이브러리 서버(Cloudflare Worker + D1) 배포
+# 필요한 저장소 Secrets: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, LIBRARY_ADMIN_KEY
+name: Library server
+on:
+  push:
+    branches: [main]
+    paths: ['worker/**', '.github/workflows/library-server.yml']
+  workflow_dispatch:
+concurrency: library-server
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: worker } }
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      W: npx --yes wrangler@4.166.0
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Check secrets
+        run: |
+          for s in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID; do [ -n "${!s}" ] || { echo "::error::저장소 Secret $s 가 없어요"; exit 1; }; done
+      - name: Find or create the D1 database
+        run: |
+          id=$($W d1 list --json | jq -r '.[] | select(.name=="loop-library") | .uuid')
+          if [ -z "$id" ]; then $W d1 create loop-library; id=$($W d1 list --json | jq -r '.[] | select(.name=="loop-library") | .uuid'); fi
+          [ -n "$id" ] || { echo "::error::D1 데이터베이스를 만들지 못했어요"; exit 1; }
+          sed -i "s/DATABASE_ID/$id/" wrangler.toml
+      - name: Apply schema
+        run: $W d1 execute loop-library --remote --file=schema.sql --yes
+      - name: Deploy
+        run: $W deploy | tee deploy.log
+      - name: Admin key
+        env: { ADMIN_KEY: '${{ secrets.LIBRARY_ADMIN_KEY }}' }
+        run: |
+          if [ -n "$ADMIN_KEY" ]; then printf '%s' "$ADMIN_KEY" | $W secret put ADMIN_KEY; else echo "::warning::LIBRARY_ADMIN_KEY 없음 · 관리자 기능 꺼짐"; fi
+      - name: Server URL
+        run: |
+          url=$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' deploy.log | head -1)
+          echo "LIBRARY_URL=$url"; echo "### 서버 주소: $url" >> "$GITHUB_STEP_SUMMARY"
