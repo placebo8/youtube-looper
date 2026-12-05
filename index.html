@@ -208,6 +208,14 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:
 .grid button.pre{color:var(--mute)}
 .grid button.on{background:var(--sig);color:var(--ink)}
 .grid button:active{background:var(--ink);color:var(--paper)}
+.beatrow{display:grid;grid-template-columns:64px minmax(0,1fr) 64px;border-top:1px solid var(--rule)}
+.beatrow button{background:none;border:0;height:60px;font-size:18px;font-weight:800;color:var(--ink)}
+.beatrow button:first-child{border-right:1px solid var(--rule)}.beatrow button:last-child{border-left:1px solid var(--rule)}
+.beatrow button:active{background:var(--ink);color:var(--paper)}
+.beatrow button:disabled{color:var(--mute);opacity:.4}
+.beatrow div{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.beatrow b{font:400 22px/1 var(--disp);text-transform:uppercase}
+.beatrow small{font-size:12px;font-weight:700;color:var(--mute);font-variant-numeric:tabular-nums}
 .sheet .one{border:0;border-top:1px solid var(--rule);background:var(--ink);color:var(--paper);height:56px;font-weight:800;font-size:14px;flex:none}
 .seg.bars{background-image:linear-gradient(to right,rgba(17,17,17,.55) 1px,transparent 1px);background-repeat:repeat-x;background-position:1px 0}
 </style>
@@ -441,6 +449,7 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:
   <div class="card">
     <div class="hd"><b>Bars</b><button id="shClose" aria-label="닫기">✕</button></div>
     <div class="seg-row" id="barsRow"></div>
+    <div class="beatrow"><button id="beatPrev" aria-label="1박을 한 박 앞으로">◀</button><div><b>Beat</b><small id="b1Txt">—</small></div><button id="beatNext" aria-label="1박을 한 박 뒤로">▶</button></div>
     <div class="grid" id="barGrid"></div>
     <button class="one" id="setBar1">A = BAR 1</button>
   </div>
@@ -565,6 +574,10 @@ function buildGrid(){
 function openSheet(){ buildGrid(); draw(); $('sheet').hidden=false; }
 function closeSheet(){ $('sheet').hidden=true; }
 $('barPick').onclick=openSheet; $('shBg').onclick=closeSheet; $('shClose').onclick=closeSheet;
+// 1박 옮기기: 박 격자는 그대로, 어느 박이 1박인지만 한 박씩 바꿈 (A도 같이 움직여 지금 마디를 유지)
+function shiftBeat(dir){ if(B1==null) return; const d=dir*60/bpm; if(A+d<0) return;
+  B1+=d; A=Math.round((A+d)*1000)/1000; syncB(); count=0; $('count').textContent=0; P.seek(A); buildGrid(); draw(); }
+$('beatPrev').onclick=()=>shiftBeat(-1); $('beatNext').onclick=()=>shiftBeat(1);
 $('setBar1').onclick=()=>{ B1=A; buildGrid(); draw(); toast('지금 A가 1마디예요'); };
 $('prevBars').onclick=()=>moveBars(-1); $('nextBars').onclick=()=>moveBars(1);
 $('modeBar').onclick=()=>setLm('bar'); $('modeAb').onclick=()=>setLm('ab');
@@ -802,6 +815,7 @@ function draw(t){
   const L=barLen(), dd=P.d(), cut=lm==='bar'&&dd&&A+L>dd+0.01;
   document.querySelectorAll('#barsRow [data-bars]').forEach(b=>b.classList.toggle('on',+b.dataset.bars===bars));
   const n1=barNo(A); $('barRange').textContent=n1==null?(B==null?'—':'BAR ?'):(bars>1?n1+' – '+(n1+bars-1):'BAR '+n1);
+  $('b1Txt').textContent=B1==null?'A를 먼저 찍어 주세요':'1마디 '+fmt(Math.max(0,B1)); $('beatPrev').disabled=$('beatNext').disabled=B1==null;
   $('barLenTxt').textContent=bars+(bars>1?' BARS':' BAR')+(cut?' · 끝에서 잘림':'')+' ▾';
   $('seg').classList.toggle('bars',lm==='bar'&&B!=null&&bars>1);
   if(lm==='bar'&&B!=null&&B>A) $('seg').style.backgroundSize=(Math.min(100,L/(B-A)*100/bars))+'% 100%';
