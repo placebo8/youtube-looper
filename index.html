@@ -12,12 +12,13 @@
 <meta property="og:title" content="유튜브 구간 반복 연습">
 <meta property="og:description" content="A-B 반복, 속도 조절, 메트로놈">
 <meta property="og:url" content="https://placebo8.github.io/youtube-looper/">
-<meta property="og:image" content="https://placebo8.github.io/youtube-looper/icon-512.png">
+<meta property="og:image" content="https://placebo8.github.io/youtube-looper/icon-512.png?v=2">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="유튜브 구간 반복 연습">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
-<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+<link rel="icon" href="favicon.ico?v=2" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png?v=2">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
@@ -173,6 +174,9 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:
 .seg-row button{flex:1 0 auto;min-width:56px;background:none;border:0;border-right:1px solid var(--rule);height:46px;padding:0 10px;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
 .seg-row button:last-child{border-right:0}
 .seg-row button.on{background:var(--ink);color:var(--paper)}
+.seg-row button:disabled{color:var(--mute);opacity:.4;cursor:default}
+#speedStep{border-bottom:0}
+#speedStep button{font-size:16px}
 #rampBtn.on{background:var(--sig);color:var(--ink)}
 .count{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 18px}
 .count .num{font-size:44px}
@@ -180,10 +184,13 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:
 </style>
 <section>
   <div class="sec"><h2>Tempo</h2><p>지금 속도 <b id="rateNow">1.00x</b></p></div>
-  <div class="rowlbl">재생 속도</div>
+  <div class="rowlbl">재생 속도 · 0.5x~1.5x, 0.05씩 조절</div>
+  <div class="seg-row" id="speedStep"><button id="slower">− 0.05</button><button id="faster">+ 0.05</button></div>
   <div class="seg-row" id="speeds"></div>
-  <div class="rowlbl">점점 빠르게 · 1.0x까지 조금씩 올려요</div>
+  <div class="rowlbl">점점 빠르게 · 0.05x씩 목표 속도까지 올려요</div>
   <div class="seg-row" id="rampRow"><button id="rampBtn">OFF</button></div>
+  <div class="rowlbl">목표 속도</div>
+  <div class="seg-row" id="rampTo"></div>
   <div class="rowlbl">반복 전 준비 시간 · 영상 소리는 끄고 클릭만 들려요</div>
   <div class="seg-row" id="gaps"></div>
   <div class="count"><span style="font-size:12px;font-weight:700">반복 횟수<br><span class="num" id="count">0</span></span><button id="resetCount">횟수 초기화</button></div>
@@ -259,17 +266,30 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:
 .saved li button{background:none;border:0;border-left:1px solid var(--rule);height:100%;min-height:56px;padding:0 16px;font-weight:700;font-size:13px}
 .saved li button:first-of-type{background:var(--sig)}
 .saved li button svg{width:14px;height:14px;stroke:var(--ink);stroke-width:2.2}
+.share{display:grid;grid-template-columns:1fr 1fr 1fr;border-bottom:1px solid var(--rule)}
+.share button{background:none;border:0;height:48px;font-weight:700;font-size:13px}
+.share button+button{border-left:1px solid var(--rule)}
+.share button:active{background:var(--ink);color:var(--paper)}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;font-size:13px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center;z-index:9}
+.toast.on{opacity:1}
 .foot{padding:16px 16px 28px;font-size:12px;color:var(--mute);line-height:1.6}
 </style>
 <section class="save">
-  <div class="sec"><h2>Saved</h2><p>구간은 이 폰 브라우저에만 남아요</p></div>
+  <div class="sec"><h2>Saved</h2><p>이 브라우저에 저장돼요 · 내보내기로 옮겨요</p></div>
   <div class="field" style="margin-top:10px">
     <input type="text" id="secName" placeholder="구간 이름 · 예: 2절 필인">
     <button id="save">저장</button>
   </div>
   <ul class="saved" id="saved"></ul>
+  <div class="share">
+    <button id="shareBtn">링크 공유</button>
+    <button id="exportBtn">내보내기</button>
+    <button id="importBtn">가져오기</button>
+  </div>
+  <input type="file" id="importFile" accept="application/json,.json" hidden>
   <p class="foot">PC 단축키 · Space 재생/정지 · A, B 지점 찍기 · L 반복 · ← → 1초 이동</p>
 </section>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 function playUI(p){ $('playTxt').textContent=p?'Pause':'Play'; $('playIco').innerHTML=p?'<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>':'<path d="M6 4l15 8-15 8z"/>'; }
@@ -293,13 +313,13 @@ const fmt=s=>{ if(s==null||isNaN(s)) return '—'; const m=Math.floor(s/60), r=s
 
 // ---- YouTube ----
 function ytId(u){ u=u.trim(); const m=u.match(/(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)([\w-]{11})/); return m?m[1]:(/^[\w-]{11}$/.test(u)?u:null); }
-let apiLoaded=false, pendingId=null;
+let apiLoaded=false, pendingId=null, startAt=0;
 function loadApi(){ if(apiLoaded) return; apiLoaded=true; const s=document.createElement('script'); s.src='https://www.youtube.com/iframe_api'; document.head.appendChild(s); }
 window.onYouTubeIframeAPIReady=()=>{ if(pendingId) makeYt(pendingId); };
 function makeYt(id){
   $('player').innerHTML='<div id="yt"></div>'; ytReady=false;
-  yt=new YT.Player('yt',{videoId:id,playerVars:{playsinline:1,rel:0},events:{
-    onReady:()=>{ytReady=true; buildSpeeds(); setRate(rate);},
+  yt=new YT.Player('yt',{videoId:id,playerVars:Object.assign({playsinline:1,rel:0},startAt?{start:Math.floor(startAt)}:{}),events:{
+    onReady:()=>{ytReady=true; startAt=0; buildSpeeds(); setRate(rate);},
     onStateChange:e=>{ playUI(e.data===1); },
     onError:e=>{ $('player').insertAdjacentHTML('beforeend','<div class="empty" style="background:#000c">재생 오류 ('+e.data+'). 업로더가 외부 재생을 막은 영상이거나, 파일을 더블클릭으로 연 경우예요.<br>로컬 서버로 열어 보세요.</div>'); }
   }});
@@ -351,18 +371,23 @@ $('resetCount').onclick=()=>{count=0;$('count').textContent=0;};
 
 // ---- speed / gap ----
 let rate=1;
-function avail(){ return [0.6,0.7,0.8,0.9,1]; }
+const MIN_RATE=0.5, MAX_RATE=1.5, STEP=0.05;
+const clampRate=r=>Math.min(MAX_RATE,Math.max(MIN_RATE,Math.round(r/STEP)*STEP));
+function avail(){ return [0.5,0.75,1,1.25,1.5]; }
 function realRate(){ return (mode==='yt'&&ytReady&&yt.getPlaybackRate)?yt.getPlaybackRate():rate; }
-function setRate(r){ rate=Math.round(r*100)/100; P.rate(rate); updSpeedBtns(); setTimeout(()=>{ if(mode==='yt'&&ytReady) rate=realRate(); updSpeedBtns(); },200); }
-function buildSpeeds(){ const box=$('speeds'); box.innerHTML=''; avail().forEach(r=>{ const b=document.createElement('button'); b.textContent=r+'x'; b.dataset.r=r; b.onclick=()=>setRate(r); box.appendChild(b); }); updSpeedBtns(); }
-function updSpeedBtns(){ document.querySelectorAll('#speeds button').forEach(b=>b.classList.toggle('on',Math.abs(+b.dataset.r-rate)<0.001)); $('rateNow').textContent=rate.toFixed(2)+'x'; }
+function setRate(r){ rate=Math.round(clampRate(r)*100)/100; P.rate(rate); updSpeedBtns(); setTimeout(()=>{ if(mode==='yt'&&ytReady) rate=realRate(); updSpeedBtns(); },200); }
+function buildSpeeds(){ const box=$('speeds'); box.innerHTML=''; avail().forEach(r=>{ const b=document.createElement('button'); b.textContent=r.toFixed(2)+'x'; b.dataset.r=r; b.onclick=()=>setRate(r); box.appendChild(b); }); updSpeedBtns(); }
+function updSpeedBtns(){ document.querySelectorAll('#speeds button').forEach(b=>b.classList.toggle('on',Math.abs(+b.dataset.r-rate)<0.001)); $('rateNow').textContent=rate.toFixed(2)+'x'; $('slower').disabled=rate<=MIN_RATE+0.001; $('faster').disabled=rate>=MAX_RATE-0.001; }
+$('slower').onclick=()=>setRate(rate-STEP);
+$('faster').onclick=()=>setRate(rate+STEP);
 buildSpeeds();
 
 // ---- ramp (점점 빠르게) ----
-let ramp=false, rampEvery=2;
-function nextRate(){ const n=avail().find(x=>x>rate+0.001); return n??rate; }
+let ramp=false, rampEvery=2, rampTo=1;
+function nextRate(){ return Math.min(rampTo,rate+STEP); }
 $('rampBtn').onclick=()=>{ ramp=!ramp; $('rampBtn').classList.toggle('on',ramp); $('rampBtn').textContent=ramp?'ON':'OFF'; };
 [1,2,3,4].forEach(n=>{ const b=document.createElement('button'); b.textContent=n+'회마다'; b.onclick=()=>{ rampEvery=n; document.querySelectorAll('#rampRow button[data-e]').forEach(x=>x.classList.toggle('on',x===b)); }; b.dataset.e=n; if(n===rampEvery) b.classList.add('on'); $('rampRow').appendChild(b); });
+[1,1.1,1.2,1.3,1.5].forEach(r=>{ const b=document.createElement('button'); b.textContent=r.toFixed(2)+'x'; b.onclick=()=>{ rampTo=r; document.querySelectorAll('#rampTo button').forEach(x=>x.classList.toggle('on',x===b)); }; if(r===rampTo) b.classList.add('on'); $('rampTo').appendChild(b); });
 
 // ---- metronome ----
 // accents: 2 = 강세, 1 = 일반, 0 = 끔
@@ -512,7 +537,7 @@ function jumpToA(){
   cancelJump(); if(!canJump()) return;
   lastJump=performance.now();
   count++; $('count').textContent=count;
-  if(ramp&&count%rampEvery===0&&rate<0.999) setRate(nextRate());
+  if(ramp&&count%rampEvery===0&&rate<rampTo-0.001) setRate(nextRate());
   // 멈추지 않고 A보다 조금 앞에서 소리만 끈 채 재생 → YouTube 멈춤 화면이 안 뜨고, 그동안 클릭이 카운트인 역할
   if(gap){ pre=true; P.mute(true); P.seek(Math.max(0,A-gap*(realRate()||1))); }
   else P.seek(A);
@@ -573,12 +598,72 @@ $('save').onclick=()=>{
   put(o); $('secName').value=''; renderSaved();
 };
 
+// ---- share link / export / import ----
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(toast.h); toast.h=setTimeout(()=>t.classList.remove('on'),2200); }
+const num=x=>String(Math.round(x*100)/100);
+function parseT(v){ if(v==null||v==='') return null; const m=String(v).match(/^(?:(\d+):)?(\d+(?:\.\d+)?)$/); if(!m) return null; return (m[1]?+m[1]*60:0)+ +m[2]; }
+function shareUrl(){
+  const u=new URL(location.href.split(/[?#]/)[0]);
+  u.searchParams.set('v',curKey.slice(3));
+  if(A>0) u.searchParams.set('a',num(A));
+  if(B!=null) u.searchParams.set('b',num(B));
+  if(Math.abs(rate-1)>0.001) u.searchParams.set('r',num(rate));
+  u.searchParams.set('bpm',bpm);
+  return u.toString();
+}
+$('shareBtn').onclick=async()=>{
+  if(mode!=='yt'||!curKey.startsWith('yt:')){ toast(mode==='file'?'내 파일은 링크로 공유할 수 없어요':'먼저 YouTube 링크를 불러와 주세요'); return; }
+  const url=shareUrl();
+  if(navigator.share&&matchMedia('(pointer:coarse)').matches){ try{ await navigator.share({title:'LOOP 구간',url}); return; }catch(e){ if(e.name==='AbortError') return; } }
+  try{ await navigator.clipboard.writeText(url); toast('링크를 복사했어요'); }
+  catch(e){ prompt('이 링크를 복사하세요',url); }
+};
+// ?v=영상&a=시작&b=끝&r=속도&bpm=템포 로 열면 그 구간을 바로 불러온다
+(()=>{
+  const q=new URLSearchParams(location.search), id=q.get('v')&&ytId(q.get('v')); if(!id) return;
+  const a=Math.max(0,parseT(q.get('a'))||0); let b=parseT(q.get('b')); if(b!=null&&b<=a+0.2) b=null;
+  const r=+q.get('r'), bp=+q.get('bpm');
+  startAt=a; $('url').value='https://youtu.be/'+id; $('load').click();
+  A=a; B=b; if(avail().includes(r)) setRate(r); if(bp>=30&&bp<=260) setBpm(bp); draw();
+  history.replaceState(null,'',location.pathname);
+  toast('공유받은 구간을 불러왔어요 · Play를 누르세요');
+})();
+$('exportBtn').onclick=()=>{
+  const o=store(); const n=Object.values(o).reduce((k,l)=>k+l.length,0);
+  if(!n){ toast('내보낼 구간이 없어요'); return; }
+  const blob=new Blob([JSON.stringify({app:'loop',version:1,exported:new Date().toISOString(),loops:o},null,2)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='loop-sections-'+new Date().toISOString().slice(0,10)+'.json';
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  toast(n+'개 구간을 내보냈어요');
+};
+$('importBtn').onclick=()=>$('importFile').click();
+$('importFile').onchange=async e=>{
+  const f=e.target.files[0]; e.target.value=''; if(!f) return;
+  let data; try{ data=JSON.parse(await f.text()); }catch(err){ toast('파일을 읽지 못했어요'); return; }
+  const src=data&&data.loops&&typeof data.loops==='object'?data.loops:data;
+  if(!src||typeof src!=='object'||Array.isArray(src)){ toast('LOOP 구간 파일이 아니에요'); return; }
+  const o=store(); let added=0;
+  for(const [k,list] of Object.entries(src)){
+    if(!/^(yt|file):/.test(k)||!Array.isArray(list)) continue;
+    const cur=o[k]=o[k]||[];
+    for(const s of list){
+      if(!s||typeof s.a!=='number'||typeof s.b!=='number'||!(s.b>s.a)) continue;
+      const it={n:String(s.n||'구간').slice(0,80),a:s.a,b:s.b,r:typeof s.r==='number'?s.r:1}; if(typeof s.bpm==='number') it.bpm=s.bpm;
+      if(cur.some(x=>x.n===it.n&&Math.abs(x.a-it.a)<0.01&&Math.abs(x.b-it.b)<0.01)) continue;
+      cur.push(it); added++;
+    }
+    if(!cur.length) delete o[k];
+  }
+  put(o); renderSaved(); toast(added?added+'개 구간을 가져왔어요':'새로 가져올 구간이 없어요');
+};
+
 // ---- keyboard ----
 document.addEventListener('keydown',e=>{
   if(e.target.tagName==='INPUT') return;
   const k=e.key.toLowerCase();
   if(k===' '){ e.preventDefault(); $('play').click(); }
   else if(k==='a') setA(); else if(k==='b') setB(); else if(k==='l') $('loop').click();
+  else if(k==='-'||k==='_') setRate(rate-STEP); else if(k==='='||k==='+') setRate(rate+STEP);
   else if(k==='arrowleft') P.seek(Math.max(0,P.t()-1)); else if(k==='arrowright') P.seek(P.t()+1);
 });
 </script>
