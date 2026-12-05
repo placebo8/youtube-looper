@@ -280,7 +280,7 @@ let mode='yt', yt=null, ytReady=false, vid=null, A=0, B=null, looping=true, gap=
 const P={
   t(){ if(mode==='yt') return yt&&yt.getCurrentTime?yt.getCurrentTime():0; return vid?vid.currentTime:0; },
   d(){ if(mode==='yt') return yt&&yt.getDuration?yt.getDuration():0; return vid&&isFinite(vid.duration)?vid.duration:0; },
-  seek(s){ if(mode==='yt') yt&&yt.seekTo(s,true); else if(vid) vid.currentTime=s; },
+  seek(s){ anc.raw=null; cancelJump(); if(mode==='yt') yt&&yt.seekTo(s,true); else if(vid) vid.currentTime=s; },
   play(){ if(mode==='yt') yt&&yt.playVideo(); else vid&&vid.play().catch(()=>{}); },
   pause(){ if(mode==='yt') yt&&yt.pauseVideo(); else vid&&vid.pause(); },
   playing(){ if(mode==='yt') return yt&&yt.getPlayerState&&yt.getPlayerState()===1; return vid&&!vid.paused; },
@@ -502,20 +502,36 @@ document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==
 [0,1,2,3].forEach(g=>{ const b=document.createElement('button'); b.textContent=g?g+'초':'없음'; b.onclick=()=>{gap=g; document.querySelectorAll('#gaps button').forEach(x=>x.classList.toggle('on',x===b));}; if(!g)b.classList.add('on'); $('gaps').appendChild(b); });
 
 // ---- loop engine ----
-let pre=false;
+// 40ms마다 확인만 하면 B를 최대 40ms(+YouTube 시간 오차)만큼 지나쳐서 돌아간다.
+// 메트로놈과 같은 매끄러운 위치(mediaPos)로 B까지 남은 시간을 계산해, 곧 닿을 것 같으면 그 순간에 맞춰 타이머를 건다.
+let pre=false, jumpTimer=null, lastJump=0;
+const LOOP_MS=40;
+function cancelJump(){ if(jumpTimer){ clearTimeout(jumpTimer); jumpTimer=null; } }
+function canJump(){ return looping&&B!=null&&!waiting&&!pre&&P.ready()&&P.playing()&&performance.now()-lastJump>200; }
+function jumpToA(){
+  cancelJump(); if(!canJump()) return;
+  lastJump=performance.now();
+  count++; $('count').textContent=count;
+  if(ramp&&count%rampEvery===0&&rate<0.999) setRate(nextRate());
+  // 멈추지 않고 A보다 조금 앞에서 소리만 끈 채 재생 → YouTube 멈춤 화면이 안 뜨고, 그동안 클릭이 카운트인 역할
+  if(gap){ pre=true; P.mute(true); P.seek(Math.max(0,A-gap*(realRate()||1))); }
+  else P.seek(A);
+}
 setInterval(()=>{
   if(!P.ready()) return;
-  const t=P.t();
+  if(!P.playing()){ anc.raw=null; cancelJump(); draw(P.t()); return; }   // 멈춰 있을 땐 추정 시계를 버린다
+  const t=mediaPos();
   if(pre&&t>=A-0.03){ pre=false; P.mute(false); }
-  if(looping&&B!=null&&!waiting&&!pre&&P.playing()&&t>=B){
-    count++; $('count').textContent=count;
-    if(ramp&&count%rampEvery===0&&rate<0.999) setRate(nextRate());
-    // 멈추지 않고 A보다 조금 앞에서 소리만 끈 채 재생 → YouTube 멈춤 화면이 안 뜨고, 그동안 클릭이 카운트인 역할
-    if(gap){ pre=true; P.mute(true); P.seek(Math.max(0,A-gap*(realRate()||1))); }
-    else P.seek(A);
-  }
+  if(canJump()){
+    const left=(B-t)/(realRate()||1);                     // B까지 남은 실제 시간(초)
+    if(left<=0.004) jumpToA();
+    else if(left*1000<LOOP_MS+15&&!jumpTimer){
+      const target=B;
+      jumpTimer=setTimeout(()=>{ jumpTimer=null; if(B===target&&mediaPos()>=B-0.03) jumpToA(); }, left*1000);
+    }
+  } else cancelJump();
   draw(t);
-},40);
+},LOOP_MS);
 
 function draw(t){
   t=t??P.t(); const d=P.d();
