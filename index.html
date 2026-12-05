@@ -177,20 +177,44 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:
 .seg-row button:disabled{color:var(--mute);opacity:.4;cursor:default}
 #speedStep{border-bottom:0}
 #speedStep button{font-size:16px}
-#rampBtn.on{background:var(--sig);color:var(--ink)}
+.rampHead{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;margin-top:14px;padding:14px 16px;background:none;border:0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);text-align:left;transition:background .2s}
+.rampHead b{display:block;font-size:17px;font-weight:800}
+.rampHead small{display:block;margin-top:3px;font-size:12px;font-weight:600;color:var(--mute)}
+.rampHead.on{background:var(--sig)}
+.rampHead.on small{color:var(--ink)}
+.sw{flex:none;position:relative;width:64px;height:34px;border:2px solid var(--ink);border-radius:17px;background:var(--paper);transition:background .2s}
+.sw i{position:absolute;top:4px;left:4px;width:22px;height:22px;border-radius:50%;background:var(--ink);transition:transform .2s cubic-bezier(.16,1,.3,1),background .2s}
+.sw em{position:absolute;top:0;bottom:0;right:9px;display:flex;align-items:center;font:800 11px/1 var(--body);font-style:normal}
+.rampHead.on .sw{background:var(--ink)}
+.rampHead.on .sw i{transform:translateX(30px);background:var(--sig)}
+.rampHead.on .sw em{right:auto;left:9px;color:var(--paper)}
+#rampBody{transition:opacity .2s}
+#rampBody.off{opacity:.45}
+.nrow{display:grid;grid-template-columns:64px 1fr 64px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.nrow button{background:none;border:0;height:84px;font-weight:700;font-size:15px}
+.nrow button:active{background:var(--ink);color:var(--paper)}
+.nrow button:disabled{opacity:.3}
+#everyDrag{border-left:1px solid var(--rule);border-right:1px solid var(--rule);display:flex;flex-direction:column;justify-content:center;align-items:center;touch-action:none;cursor:ew-resize;user-select:none;-webkit-user-select:none}
+#everyDrag.drag{background:var(--paper2)}
+#everyDrag .num{font-size:56px;transition:transform .2s cubic-bezier(.16,1,.3,1)}
+#everyDrag.drag .num{transform:scale(1.06)}
+#everyDrag small{font-size:11px;font-weight:700;color:var(--mute);margin-top:4px}
 .count{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 18px}
 .count .num{font-size:44px}
 .count button{background:none;border:1px solid var(--rule);height:40px;padding:0 14px;font-weight:700;font-size:13px}
 </style>
 <section>
   <div class="sec"><h2>Tempo</h2><p>지금 속도 <b id="rateNow">1.00x</b></p></div>
-  <div class="rowlbl">재생 속도 · 0.5x~1.5x, 0.05씩 조절</div>
+  <div class="rowlbl">재생 속도 · 최대 1.00x, 0.05씩 조절</div>
   <div class="seg-row" id="speedStep"><button id="slower">− 0.05</button><button id="faster">+ 0.05</button></div>
   <div class="seg-row" id="speeds"></div>
-  <div class="rowlbl">점점 빠르게 · 0.05x씩 목표 속도까지 올려요</div>
-  <div class="seg-row" id="rampRow"><button id="rampBtn">OFF</button></div>
-  <div class="rowlbl">목표 속도</div>
-  <div class="seg-row" id="rampTo"></div>
+  <button class="rampHead" id="rampBtn" role="switch" aria-checked="false"><span><b>점점 빠르게</b><small id="rampDesc"></small></span><span class="sw"><i></i><em id="rampSw">OFF</em></span></button>
+  <div id="rampBody" class="off">
+    <div class="rowlbl">몇 번 반복할 때마다 0.05x씩 올릴까요</div>
+    <div class="nrow"><button data-ev="-1">−1</button><div id="everyDrag"><span class="num" id="every">2</span><small>회마다 · ‹ 밀어서 조절 ›</small></div><button data-ev="1">+1</button></div>
+    <div class="rowlbl">목표 속도</div>
+    <div class="seg-row" id="rampTo"></div>
+  </div>
   <div class="rowlbl">반복 전 준비 시간 · 영상 소리는 끄고 클릭만 들려요</div>
   <div class="seg-row" id="gaps"></div>
   <div class="count"><span style="font-size:12px;font-weight:700">반복 횟수<br><span class="num" id="count">0</span></span><button id="resetCount">횟수 초기화</button></div>
@@ -371,13 +395,13 @@ $('resetCount').onclick=()=>{count=0;$('count').textContent=0;};
 
 // ---- speed / gap ----
 let rate=1;
-const MIN_RATE=0.5, MAX_RATE=1.5, STEP=0.05;
+const MIN_RATE=0.5, MAX_RATE=1, STEP=0.05;
 const clampRate=r=>Math.min(MAX_RATE,Math.max(MIN_RATE,Math.round(r/STEP)*STEP));
-function avail(){ return [0.5,0.75,1,1.25,1.5]; }
+function avail(){ return [0.6,0.7,0.8,0.9,1]; }
 function realRate(){ return (mode==='yt'&&ytReady&&yt.getPlaybackRate)?yt.getPlaybackRate():rate; }
 function setRate(r){ rate=Math.round(clampRate(r)*100)/100; P.rate(rate); updSpeedBtns(); setTimeout(()=>{ if(mode==='yt'&&ytReady) rate=realRate(); updSpeedBtns(); },200); }
 function buildSpeeds(){ const box=$('speeds'); box.innerHTML=''; avail().forEach(r=>{ const b=document.createElement('button'); b.textContent=r.toFixed(2)+'x'; b.dataset.r=r; b.onclick=()=>setRate(r); box.appendChild(b); }); updSpeedBtns(); }
-function updSpeedBtns(){ document.querySelectorAll('#speeds button').forEach(b=>b.classList.toggle('on',Math.abs(+b.dataset.r-rate)<0.001)); $('rateNow').textContent=rate.toFixed(2)+'x'; $('slower').disabled=rate<=MIN_RATE+0.001; $('faster').disabled=rate>=MAX_RATE-0.001; }
+function updSpeedBtns(){ document.querySelectorAll('#speeds button').forEach(b=>b.classList.toggle('on',Math.abs(+b.dataset.r-rate)<0.001)); $('rateNow').textContent=rate.toFixed(2)+'x'; $('slower').disabled=rate<=MIN_RATE+0.001; $('faster').disabled=rate>=MAX_RATE-0.001; if(window.rampReady) updRamp(); }
 $('slower').onclick=()=>setRate(rate-STEP);
 $('faster').onclick=()=>setRate(rate+STEP);
 buildSpeeds();
@@ -385,9 +409,24 @@ buildSpeeds();
 // ---- ramp (점점 빠르게) ----
 let ramp=false, rampEvery=2, rampTo=1;
 function nextRate(){ return Math.min(rampTo,rate+STEP); }
-$('rampBtn').onclick=()=>{ ramp=!ramp; $('rampBtn').classList.toggle('on',ramp); $('rampBtn').textContent=ramp?'ON':'OFF'; };
-[1,2,3,4].forEach(n=>{ const b=document.createElement('button'); b.textContent=n+'회마다'; b.onclick=()=>{ rampEvery=n; document.querySelectorAll('#rampRow button[data-e]').forEach(x=>x.classList.toggle('on',x===b)); }; b.dataset.e=n; if(n===rampEvery) b.classList.add('on'); $('rampRow').appendChild(b); });
-[1,1.1,1.2,1.3,1.5].forEach(r=>{ const b=document.createElement('button'); b.textContent=r.toFixed(2)+'x'; b.onclick=()=>{ rampTo=r; document.querySelectorAll('#rampTo button').forEach(x=>x.classList.toggle('on',x===b)); }; if(r===rampTo) b.classList.add('on'); $('rampTo').appendChild(b); });
+function updRamp(){
+  $('rampBtn').classList.toggle('on',ramp); $('rampBtn').setAttribute('aria-checked',ramp); $('rampSw').textContent=ramp?'ON':'OFF';
+  $('rampBody').classList.toggle('off',!ramp);
+  $('rampDesc').textContent=!ramp?'꺼져 있어요 · 누르면 켜져요':rate>=rampTo-0.001?'켜짐 · 목표 속도 '+rampTo.toFixed(2)+'x에 도달했어요':'켜짐 · '+rampEvery+'회마다 0.05x씩, '+rampTo.toFixed(2)+'x까지';
+  $('every').textContent=rampEvery;
+  document.querySelectorAll('.nrow button').forEach(b=>b.disabled=+b.dataset.ev<0?rampEvery<=1:rampEvery>=20);
+}
+function setEvery(n){ rampEvery=Math.min(20,Math.max(1,n)); updRamp(); }
+$('rampBtn').onclick=()=>{ ramp=!ramp; updRamp(); };
+document.querySelectorAll('.nrow button').forEach(b=>b.onclick=()=>setEvery(rampEvery+ +b.dataset.ev));
+(()=>{ const el=$('everyDrag'); let x0=null, n0=0;
+  el.onpointerdown=e=>{ x0=e.clientX; n0=rampEvery; el.setPointerCapture(e.pointerId); el.classList.add('drag'); };
+  el.onpointermove=e=>{ if(x0===null) return; setEvery(n0+Math.round((e.clientX-x0)/16)); };
+  const end=()=>{ x0=null; el.classList.remove('drag'); };
+  el.onpointerup=end; el.onpointercancel=end;
+})();
+[0.8,0.85,0.9,0.95,1].forEach(r=>{ const b=document.createElement('button'); b.textContent=r.toFixed(2)+'x'; b.onclick=()=>{ rampTo=r; document.querySelectorAll('#rampTo button').forEach(x=>x.classList.toggle('on',x===b)); updRamp(); }; if(r===rampTo) b.classList.add('on'); $('rampTo').appendChild(b); });
+window.rampReady=true; updRamp();
 
 // ---- metronome ----
 // accents: 2 = 강세, 1 = 일반, 0 = 끔
