@@ -147,14 +147,32 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:
 .pt .lb em b{color:var(--ink);font-weight:800}
 .nudge.fine button{font-size:13px;letter-spacing:-.02em}
 @media (max-width:400px){.nudge.fine button{font-size:12px}}
-.barsum{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:12px 16px 6px;font-size:12px;font-weight:700}
-.barsum span:last-child{color:var(--mute);font-weight:600;text-align:right}
 #barsRow button{flex:1 1 0;min-width:0;padding:0}
 .mark.one{grid-template-columns:1fr}
-.barnav{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--rule)}
-.barnav button{background:none;border:0;height:52px;font-weight:800;font-size:14px}
+.barnav{display:grid;grid-template-columns:64px minmax(0,1fr) 64px;border-bottom:1px solid var(--rule);border-top:1px solid var(--rule);margin-top:14px}
+.barnav button{background:none;border:0;height:72px;font-weight:800;font-size:18px;color:var(--ink)}
 .barnav button+button{border-left:1px solid var(--rule)}
 .barnav button:active{background:var(--ink);color:var(--paper)}
+#barPick{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+#barPick .num{font-size:34px;color:var(--sig)}
+#barPick small{font-size:11px;font-weight:800;letter-spacing:.02em;color:var(--mute)}
+.sheet{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;justify-content:flex-end}
+.sheet[hidden]{display:none}
+.sheet .bg{position:absolute;inset:0;background:#1118;animation:fade .2s}
+.sheet .card{position:relative;background:var(--paper);border-top:2px solid var(--ink);max-height:78vh;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom);animation:up .26s cubic-bezier(.16,1,.3,1)}
+@keyframes up{from{transform:translateY(100%)}}@keyframes fade{from{opacity:0}}
+.sheet .hd{display:flex;justify-content:space-between;align-items:center;padding:14px 16px 12px}
+.sheet .hd b{font:400 26px/1 var(--disp);text-transform:uppercase}
+.sheet .hd button{background:none;border:0;width:44px;height:44px;margin:-10px -12px -10px 0;font-size:20px;font-weight:800}
+.sheet .seg-row{border-bottom:0}
+.sheet .seg-row button{flex:1 1 0;min-width:0;padding:0}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));overflow-y:auto;border-top:1px solid var(--rule);border-left:0}
+.grid button{background:none;border:0;border-right:1px solid var(--rule);border-bottom:1px solid var(--rule);height:56px;font:400 20px/1 var(--disp);font-variant-numeric:tabular-nums;color:var(--ink)}
+.grid button:nth-child(4n){border-right:0}
+.grid button.pre{color:var(--mute)}
+.grid button.on{background:var(--sig);color:var(--ink)}
+.grid button:active{background:var(--ink);color:var(--paper)}
+.sheet .one{border:0;border-top:1px solid var(--rule);background:var(--ink);color:var(--paper);height:56px;font-weight:800;font-size:14px;flex:none}
 .seg.bars{background-image:linear-gradient(to right,rgba(17,17,17,.55) 1px,transparent 1px);background-repeat:repeat-x;background-position:1px 0}
 </style>
 <section>
@@ -176,14 +194,13 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:
         <div class="bslide" id="bpmDrag2" role="slider" aria-label="곡 BPM" aria-valuemin="30" aria-valuemax="260" tabindex="0"><span class="num" id="bpmB">100</span><small>BPM · ‹ 밀어서 조절 ›</small></div>
       </div>
     </div>
-    <div class="barsum"><span>마디 수</span><span id="barInfo"></span></div>
-    <div class="seg-row" id="barsRow"></div>
-    <div class="mark one" style="margin-top:14px;border-top:1px solid var(--rule)">
-      <button id="setA2">A <small>지금 찍기 · 마디 첫 박에서</small></button>
-    </div>
     <div class="barnav">
-      <button id="prevBars">◀ 이전 4마디</button>
-      <button id="nextBars">다음 4마디 ▶</button>
+      <button id="prevBars" aria-label="이전 마디">◀</button>
+      <button id="barPick" aria-haspopup="dialog"><span class="num" id="barRange">—</span><small id="barLenTxt">4 BARS ▾</small></button>
+      <button id="nextBars" aria-label="다음 마디">▶</button>
+    </div>
+    <div class="mark one">
+      <button id="setA2">A <small>지금 찍기 · 마디 첫 박에서</small></button>
     </div>
   </div>
   <div id="abPanel">
@@ -383,6 +400,15 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:
   <input type="file" id="importFile" accept="application/json,.json" hidden>
   <p class="foot">PC 단축키 · Space 재생/정지 · A, B 지점 찍기 · L 반복 · ← → 1초 이동 · [ ] 이전/다음 마디(BPM 마디 모드)</p>
 </section>
+<div class="sheet" id="sheet" hidden role="dialog" aria-label="마디 고르기">
+  <div class="bg" id="shBg"></div>
+  <div class="card">
+    <div class="hd"><b>Bars</b><button id="shClose" aria-label="닫기">✕</button></div>
+    <div class="seg-row" id="barsRow"></div>
+    <div class="grid" id="barGrid"></div>
+    <button class="one" id="setBar1">A = BAR 1</button>
+  </div>
+</div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -454,10 +480,11 @@ $('tabYt').onclick=()=>setTab('yt'); $('tabFile').onclick=()=>setTab('file');
 
 // ---- A/B ----
 // ---- 구간 모드: 'bar' = BPM 마디(끝은 BPM·박자·마디 수로 계산), 'ab' = A-B 직접 ----
-let lm='bar', bars=4;
+let lm='bar', bars=4, B1=null;   // B1 = 1마디 첫 박 시간 (마디 번호 기준)
 try{ const o=JSON.parse(localStorage.getItem('drumMode')||'null'); if(o){ if(o.m==='ab'||o.m==='bar') lm=o.m; if(o.bars>=1&&o.bars<=64) bars=o.bars; } }catch(e){}
 function saveMode(){ try{ localStorage.setItem('drumMode',JSON.stringify({m:lm,bars})); }catch(e){} }
-const barLen=()=>bars*beats*60/bpm;                       // 마디 묶음 길이(영상 시간, 초)
+const barSec=()=>beats*60/bpm;                          // 한 마디 길이
+const barLen=()=>bars*barSec();                       // 마디 묶음 길이(영상 시간, 초)
 function syncB(){ if(lm!=='bar') return; const d=P.d(); B=A+barLen(); if(d&&B>d) B=d; }
 function setLm(m){
   lm=m; saveMode(); syncB();
@@ -467,21 +494,39 @@ function setLm(m){
     draw();
 }
 function setBars(n){ bars=Math.max(1,Math.min(64,n)); saveMode(); syncB(); draw(); }
-[1,2,4,8,16].forEach(n=>{ const b=document.createElement('button'); b.textContent=n+'마디'; b.dataset.bars=n; b.onclick=()=>setBars(n); $('barsRow').appendChild(b); });
+[1,2,4,8,16].forEach(n=>{ const b=document.createElement('button'); b.textContent=n; b.dataset.bars=n; b.onclick=()=>{ setBars(n); buildGrid(); }; $('barsRow').appendChild(b); });
+// 마디 번호: A가 몇 번째 마디인지 (1마디 첫 박 B1 기준, 반올림)
+const barNo=t=>B1==null?null:Math.round((t-B1)/barSec())+1;
+function goA(a){ A=a; syncB(); setLoop(true); count=0; $('count').textContent=0; P.seek(A); draw(); }
 function moveBars(dir){
-  const d=P.d(), L=barLen(); let a=A+dir*L; if(a<0) a=0; if(d&&a>=d-0.2) return;
-  A=a; syncB(); count=0; $('count').textContent=0; P.seek(A); draw();
+  const d=P.d(), a=A+dir*barLen(); if(a<-0.001||(d&&a>=d-0.2)) return;
+  goA(Math.max(0,a));
 }
+function jumpBar(n){ if(B1==null) return; goA(Math.max(0,B1+(n-1)*barSec())); closeSheet(); }
+function buildGrid(){
+  const g=$('barGrid'); g.innerHTML=''; const d=P.d(), cur=barNo(A);
+  if(B1==null){ g.innerHTML='<p style="grid-column:1/-1;padding:18px 16px;margin:0;font-weight:700;color:var(--mute)">A를 1마디 첫 박에 찍으면 마디 번호가 생겨요</p>'; return; }
+  const bs=barSec(); let n=1; while(n-bars>=1-64&&B1+(n-bars-1)*bs>=-0.001) n-=bars;   // 1마디 앞(인트로)도 묶음 단위로
+  for(;;n+=bars){ const t=B1+(n-1)*bs; if(d?t>=d-0.2:n>256) break;
+    const k=n, b=document.createElement('button'), e=n+bars-1;
+    b.textContent=bars>1?n+'–'+e:n; if(n<1) b.className='pre';
+    if(cur!=null&&cur>=n&&cur<=e) b.classList.add('on'); b.onclick=()=>jumpBar(k); g.appendChild(b); }
+  g.querySelector('.on')?.scrollIntoView({block:'center'});
+}
+function openSheet(){ buildGrid(); draw(); $('sheet').hidden=false; }
+function closeSheet(){ $('sheet').hidden=true; }
+$('barPick').onclick=openSheet; $('shBg').onclick=closeSheet; $('shClose').onclick=closeSheet;
+$('setBar1').onclick=()=>{ B1=A; buildGrid(); draw(); toast('지금 A가 1마디예요'); };
 $('prevBars').onclick=()=>moveBars(-1); $('nextBars').onclick=()=>moveBars(1);
 $('modeBar').onclick=()=>setLm('bar'); $('modeAb').onclick=()=>setLm('ab');
 
-function resetAB(){ A=0; B=null; syncB(); setLoop(false); count=0; $('count').textContent=0; draw(); }
-function setA(){ if(!P.ready())return; A=P.t(); if(lm==='bar'){ syncB(); setLoop(true); } else if(B!=null&&B<=A) B=null; draw(); }
+function resetAB(){ A=0; B=null; B1=null; syncB(); setLoop(false); count=0; $('count').textContent=0; draw(); }
+function setA(){ if(!P.ready())return; A=P.t(); if(lm==='bar'){ B1=B1==null?A:A-Math.round((A-B1)/barSec())*barSec(); syncB(); setLoop(true); } else if(B!=null&&B<=A) B=null; draw(); }
 function setB(){ if(lm==='bar'||!P.ready())return; const t=P.t(); if(t<=A+0.2) return; B=t; setLoop(true); draw(); P.seek(A); }
 $('setA').onclick=setA; $('setA2').onclick=setA; $('setB').onclick=setB;
 document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{
   const [w,v]=b.dataset.n.split(','); const d=P.d()||1e9;
-  if(w==='a'){ A=Math.round(Math.max(0,Math.min(A+ +v,(lm==='bar'?d:(B??d))-0.2))*1000)/1000; syncB(); P.seek(A); }
+  if(w==='a'){ const a0=A; A=Math.round(Math.max(0,Math.min(A+ +v,(lm==='bar'?d:(B??d))-0.2))*1000)/1000; if(lm==='bar'&&B1!=null) B1+=A-a0; syncB(); P.seek(A); }
   else { if(B==null) return; B=Math.min(d,Math.max(B+ +v,A+0.2)); P.seek(Math.max(A,B-2)); }
   draw();
 });
@@ -705,9 +750,9 @@ function draw(t){
   $('aVal').textContent=fmt(A); $('bVal').textContent=fmt(B);
   $('aVal2').textContent=fmt2(A); $('bVal2').textContent=fmt2(B); $('bpmB').textContent=Math.round(bpm); $('bpmDrag2').setAttribute('aria-valuenow',Math.round(bpm));
   const L=barLen(), dd=P.d(), cut=lm==='bar'&&dd&&A+L>dd+0.01;
-  $('barInfo').textContent=bars+'마디 × '+beats+'박 = '+L.toFixed(2)+'초'+(cut?' · 영상 끝에서 잘려요':'');
   document.querySelectorAll('#barsRow [data-bars]').forEach(b=>b.classList.toggle('on',+b.dataset.bars===bars));
-  const nb=bars+'마디'; if($('prevBars').dataset.t!==nb){ $('prevBars').dataset.t=nb; $('prevBars').textContent='◀ 이전 '+nb; $('nextBars').textContent='다음 '+nb+' ▶'; }
+  const n1=barNo(A); $('barRange').textContent=n1==null?(B==null?'—':'BAR ?'):(bars>1?n1+' – '+(n1+bars-1):'BAR '+n1);
+  $('barLenTxt').textContent=bars+(bars>1?' BARS':' BAR')+(cut?' · 끝에서 잘림':'')+' ▾';
   $('seg').classList.toggle('bars',lm==='bar'&&B!=null&&bars>1);
   if(lm==='bar'&&B!=null&&B>A) $('seg').style.backgroundSize=(Math.min(100,L/(B-A)*100/bars))+'% 100%';
   if(d>0){
@@ -736,7 +781,7 @@ function renderSaved(){
     li.querySelector('span').innerHTML=s.n.replace(/</g,'&lt;')+'<br><small>'+(s.m==='bar'?fmt2(s.a)+' · '+s.bars+'마디 · '+fmtBpm(s.bpm)+' BPM':fmt(s.a)+' → '+fmt(s.b))+' · '+s.r+'x</small>';
     const [ld,del]=li.querySelectorAll('button');
     ld.onclick=()=>{ A=s.a; B=s.b; setRate(s.r); if(s.m==='bar'&&s.bars){ bars=s.bars; if(s.beats&&s.beats!==beats) $('beatsRow').querySelector('[data-b="'+s.beats+'"]')?.click(); }
-      if(s.bpm) setBpm(s.bpm); setLm(s.m==='bar'?'bar':'ab'); setLoop(true); P.seek(A); count=0; $('count').textContent=0; draw(); };
+      if(s.bpm) setBpm(s.bpm); B1=s.m==='bar'?(typeof s.f==='number'?s.f:s.a):null; setLm(s.m==='bar'?'bar':'ab'); setLoop(true); P.seek(A); count=0; $('count').textContent=0; draw(); };
     del.onclick=()=>{ const o=store(); o[curKey].splice(i,1); put(o); renderSaved(); };
     ul.appendChild(li);
   });
@@ -744,7 +789,7 @@ function renderSaved(){
 $('save').onclick=()=>{
   if(!curKey||B==null) return;
   const o=store(), it={n:$('secName').value.trim()||('구간 '+(((o[curKey]||[]).length)+1)),a:A,b:B,r:rate,bpm};
-  if(lm==='bar'){ it.m='bar'; it.bars=bars; it.beats=beats; }
+  if(lm==='bar'){ it.m='bar'; it.bars=bars; it.beats=beats; if(B1!=null) it.f=B1; }
   (o[curKey]=o[curKey]||[]).push(it);
   put(o); $('secName').value=''; renderSaved();
 };
@@ -760,7 +805,7 @@ function shareUrl(){
   if(B!=null) u.searchParams.set('b',num(B));
   if(Math.abs(rate-1)>0.001) u.searchParams.set('r',num(rate));
   u.searchParams.set('bpm',fmtBpm(bpm));
-  if(lm==='bar'){ u.searchParams.set('m','bar'); u.searchParams.set('bars',bars); u.searchParams.set('bt',beats); }
+  if(lm==='bar'){ u.searchParams.set('m','bar'); u.searchParams.set('bars',bars); u.searchParams.set('bt',beats); if(B1!=null&&Math.abs(B1-A)>0.001) u.searchParams.set('f',num(B1)); }
   return u.toString();
 }
 $('shareBtn').onclick=async()=>{
@@ -779,7 +824,7 @@ $('shareBtn').onclick=async()=>{
   A=a; B=b; if(avail().includes(r)) setRate(r);
   const bs=+q.get('bars'), bt=+q.get('bt');
   if(q.get('m')==='bar'&&bs>=1&&bs<=64){ bars=Math.round(bs); if(bt>=1&&bt<=8&&bt!==beats) $('beatsRow').querySelector('[data-b="'+Math.round(bt)+'"]')?.click(); }
-  if(bp>=30&&bp<=260) setBpm(bp); setLm(q.get('m')==='bar'?'bar':q.get('b')?'ab':lm); if(B!=null) setLoop(true);
+  if(bp>=30&&bp<=260) setBpm(bp); if(q.get('m')==='bar'){ const f=parseT(q.get('f')); B1=f!=null?f:a; } setLm(q.get('m')==='bar'?'bar':q.get('b')?'ab':lm); if(B!=null) setLoop(true);
   history.replaceState(null,'',location.pathname);
   toast('공유받은 구간을 불러왔어요 · Play를 누르세요');
 })();
@@ -804,7 +849,7 @@ $('importFile').onchange=async e=>{
     for(const s of list){
       if(!s||typeof s.a!=='number'||typeof s.b!=='number'||!(s.b>s.a)) continue;
       const it={n:String(s.n||'구간').slice(0,80),a:s.a,b:s.b,r:typeof s.r==='number'?s.r:1}; if(typeof s.bpm==='number') it.bpm=s.bpm;
-      if(s.m==='bar'&&s.bars>=1&&s.bars<=64&&s.beats>=1&&s.beats<=8&&it.bpm){ it.m='bar'; it.bars=Math.round(s.bars); it.beats=Math.round(s.beats); }
+      if(s.m==='bar'&&s.bars>=1&&s.bars<=64&&s.beats>=1&&s.beats<=8&&it.bpm){ it.m='bar'; it.bars=Math.round(s.bars); it.beats=Math.round(s.beats); if(typeof s.f==='number') it.f=s.f; }
       if(cur.some(x=>x.n===it.n&&Math.abs(x.a-it.a)<0.01&&Math.abs(x.b-it.b)<0.01)) continue;
       cur.push(it); added++;
     }
@@ -816,6 +861,7 @@ $('importFile').onchange=async e=>{
 // ---- keyboard ----
 document.addEventListener('keydown',e=>{
   if(e.target.tagName==='INPUT') return;
+  if(e.key==='Escape'&&!$('sheet').hidden){ closeSheet(); return; }
   const k=e.key.toLowerCase();
   if(k===' '){ e.preventDefault(); $('play').click(); }
   else if(k==='a') setA(); else if(k==='b') setB(); else if(k==='l') $('loop').click();
