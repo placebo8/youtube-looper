@@ -214,7 +214,7 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:
 .sheet{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;justify-content:flex-end}
 .sheet[hidden]{display:none}
 .sheet .bg{position:absolute;inset:0;background:#1118;animation:fade .2s}
-.sheet .card{position:relative;background:var(--paper);border-top:2px solid var(--ink);max-height:78vh;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom);animation:up .26s cubic-bezier(.16,1,.3,1)}
+.sheet .card{position:relative;background:var(--paper);border-top:2px solid var(--ink);height:78vh;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom);animation:up .26s cubic-bezier(.16,1,.3,1)}
 @keyframes up{from{transform:translateY(100%)}}@keyframes fade{from{opacity:0}}
 .sheet .hd{display:flex;justify-content:space-between;align-items:center;padding:14px 16px 12px}
 .sheet .hd b{font:400 26px/1 var(--disp);text-transform:uppercase}
@@ -718,7 +718,7 @@ $('mBtn').onclick=()=>{ ensureAudio(); setM(!mOn); };
 let mLink=false; try{ mLink=localStorage.getItem('drumLink')==='1'; }catch(e){}
 function linkM(p){ if(mLink) setM(p); }
 function showLink(){ $('link').classList.toggle('on',mLink); $('link').setAttribute('aria-checked',mLink); }
-$('link').onclick=()=>{ mLink=!mLink; try{ localStorage.setItem('drumLink',mLink?'1':'0'); }catch(e){} showLink(); if(mLink&&P.ready()&&P.playing()) setM(true); };
+$('link').onclick=()=>{ mLink=!mLink; try{ localStorage.setItem('drumLink',mLink?'1':'0'); }catch(e){} showLink(); setM(mLink&&P.ready()&&P.playing()); };   // 스위치로 바로 켜고 끄기
 showLink();
 document.querySelectorAll('[data-bpm]').forEach(b=>b.onclick=()=>setBpm(Math.round(bpm)+ +b.dataset.bpm));  // Click 쪽은 정수로만
 $('tap').onclick=()=>{ ensureAudio(); const now=performance.now(); taps=taps.filter(x=>now-x<3000); taps.push(now); if(taps.length>=2){ const d=(taps[taps.length-1]-taps[0])/(taps.length-1); setBpm(Math.round(60000/d)); } if(taps.length>6) taps.shift(); };
@@ -927,6 +927,7 @@ $('libList').onclick=async e=>{
   if(LIB_API) await libSync(); else renderLib();
 };
 function libLoad(y){
+  if(P.ready()&&P.playing()) P.pause(); setM(false);   // 곡을 고르면 노래·클릭 모두 멈춤
   const L=libGet(); if(L[y.vid]){ L[y.vid].t=Date.now(); libPut(L); }
   if(y.id&&!y.my) api('/entries/'+y.id+'/use',{method:'POST'}).catch(()=>{});
   if(curVid()!==y.vid){ startAt=y.f; $('url').value='https://youtu.be/'+y.vid; syncClr(); $('load').click(); }
