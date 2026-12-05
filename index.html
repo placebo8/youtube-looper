@@ -44,10 +44,16 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:
 .mast h1 .logo{display:block;height:72px;width:auto}
 .mast p{font-size:11px;line-height:1.3;text-align:right;color:#C9D1C3;max-width:46%}
 .mast p b{color:var(--paper);font-weight:700}
+.wake{background:none;border:0;color:#C9D1C3;display:flex;align-items:center;gap:10px;padding:8px 0;font-size:12px;font-weight:700;margin-bottom:-6px}
+.wake i{position:relative;flex:none;width:34px;height:20px;border:2px solid currentColor;border-radius:10px}
+.wake i::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:currentColor;transition:transform .2s}
+.wake.on{color:var(--sig)}
+.wake.on i::after{transform:translateX(14px)}
+.wake:disabled{opacity:.4}
 </style>
 <header class="mast">
   <h1><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="LOOP" class="logo" viewBox="-20 -40 1120 960"><path d="M642 400a150 150 0 1 0 300 0a150 150 0 1 0 -300 0M642 400V836.0" fill="none" stroke="#FF3B00" stroke-width="72"/><path d="M46 -36.0V550H292" fill="none" stroke="#FF3B00" stroke-width="72"/><path d="M142 400a150 150 0 1 0 300 0a150 150 0 1 0 -300 0" fill="none" stroke="#FF3B00" stroke-width="72"/><path d="M392 400a150 150 0 1 0 300 0a150 150 0 1 0 -300 0" fill="none" stroke="#111111" stroke-width="104"/><path d="M392 400a150 150 0 1 0 300 0a150 150 0 1 0 -300 0" fill="none" stroke="#FF3B00" stroke-width="72"/><path d="M431.1 456.2A150 150 0 0 1 396.2 507.9" fill="none" stroke="#111111" stroke-width="104"/><path d="M440.5 420.9A150 150 0 0 1 371.5 527.2" fill="none" stroke="#FF3B00" stroke-width="72"/></svg></h1>
-  <p id="wakeStat">화면 꺼짐 방지<br>확인 중</p>
+  <button class="wake" id="wakeBtn" role="switch" aria-checked="false"><span>화면 꺼짐 방지</span><i></i></button>
 </header>
 
 <style>
@@ -758,13 +764,15 @@ $('bpm').textContent=Math.round(bpm); $('mVol').value=mVol;
 $('mVol').oninput=e=>{ mVol=+e.target.value; savePrefs(); };
 document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'&&actx&&mOn) actx.resume(); });
 
-// ---- wake lock ----
-let wl=null;
-async function wake(){ if(!('wakeLock' in navigator)){ $('wakeStat').innerHTML='화면 꺼짐 방지<br><b>지원 안 함</b>'; return; }
-  try{ if(!wl){ wl=await navigator.wakeLock.request('screen'); wl.addEventListener('release',()=>{wl=null; $('wakeStat').innerHTML='화면 꺼짐 방지<br><b>꺼짐 · 화면을 누르면 켜져요</b>';}); } $('wakeStat').innerHTML='화면 꺼짐 방지<br><b>켜짐</b>'; }
-  catch(e){ $('wakeStat').innerHTML='화면 꺼짐 방지<br><b>화면을 누르면 켜져요</b>'; } }
-wake();
-document.addEventListener('pointerdown',()=>{ if(!wl) wake(); });
+// ---- wake lock: 스위치를 켜 두면 화면이 안 꺼져요 (drumWake, 기본 켜짐) ----
+let wl=null, wantWake=true; try{ wantWake=localStorage.getItem('drumWake')!=='0'; }catch(e){}
+const hasWake='wakeLock' in navigator;
+function wakeUI(){ const b=$('wakeBtn'); b.classList.toggle('on',wantWake&&hasWake); b.setAttribute('aria-checked',wantWake&&hasWake); if(!hasWake){ b.disabled=true; b.title='이 브라우저는 지원하지 않아요'; } }
+async function wake(){ if(!hasWake||!wantWake||wl) return;
+  try{ wl=await navigator.wakeLock.request('screen'); wl.addEventListener('release',()=>{ wl=null; }); if(!wantWake){ wl.release(); wl=null; } }catch(e){} }
+$('wakeBtn').onclick=()=>{ wantWake=!wantWake; try{ localStorage.setItem('drumWake',wantWake?'1':'0'); }catch(e){} wakeUI(); if(wantWake) wake(); else if(wl){ wl.release(); wl=null; } };
+wakeUI(); wake();
+document.addEventListener('pointerdown',()=>{ if(!wl) wake(); });   // 거절됐으면 화면을 누를 때 다시 요청
 document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') wake(); });
 
 // ---- loop engine ----
