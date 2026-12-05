@@ -338,7 +338,7 @@ $('resetCount').onclick=()=>{count=0;$('count').textContent=0;};
 
 // ---- speed / gap ----
 let rate=1;
-function avail(){ if(mode==='yt'&&ytReady&&yt.getAvailablePlaybackRates){ const r=yt.getAvailablePlaybackRates().filter(x=>x>=0.25&&x<=1); if(r.length) return r; } return [0.5,0.6,0.7,0.75,0.8,0.9,1]; }
+function avail(){ return [0.6,0.7,0.8,0.9,1]; }
 function realRate(){ return (mode==='yt'&&ytReady&&yt.getPlaybackRate)?yt.getPlaybackRate():rate; }
 function setRate(r){ rate=Math.round(r*100)/100; P.rate(rate); updSpeedBtns(); setTimeout(()=>{ if(mode==='yt'&&ytReady) rate=realRate(); updSpeedBtns(); },200); }
 function buildSpeeds(){ const box=$('speeds'); box.innerHTML=''; avail().forEach(r=>{ const b=document.createElement('button'); b.textContent=r+'x'; b.dataset.r=r; b.onclick=()=>setRate(r); box.appendChild(b); }); updSpeedBtns(); }
@@ -347,7 +347,7 @@ buildSpeeds();
 
 // ---- ramp (점점 빠르게) ----
 let ramp=false, rampEvery=2;
-function nextRate(){ if(mode==='yt'){ const n=avail().find(x=>x>rate+0.001); return n??rate; } return Math.min(1,Math.round((rate+0.05)*100)/100); }
+function nextRate(){ const n=avail().find(x=>x>rate+0.001); return n??rate; }
 $('rampBtn').onclick=()=>{ ramp=!ramp; $('rampBtn').classList.toggle('on',ramp); $('rampBtn').textContent=ramp?'ON':'OFF'; };
 [1,2,3,4].forEach(n=>{ const b=document.createElement('button'); b.textContent=n+'회마다'; b.onclick=()=>{ rampEvery=n; document.querySelectorAll('#rampRow button[data-e]').forEach(x=>x.classList.toggle('on',x===b)); }; b.dataset.e=n; if(n===rampEvery) b.classList.add('on'); $('rampRow').appendChild(b); });
 
