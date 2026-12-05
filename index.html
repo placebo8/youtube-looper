@@ -56,7 +56,10 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:
 .tabs button[hidden]{display:none}
 .tabs button{background:none;border:0;border-bottom:1px solid var(--rule);padding:13px 16px;text-align:left;font-weight:700;font-size:14px;color:var(--mute)}
 .tabs button+button{border-left:1px solid var(--rule)}
+.tabs button{position:relative}
 .tabs button.on{background:var(--ink);color:var(--paper)}
+.tabs button.on::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:var(--sig)}
+.tabs button:not(.on):active{background:var(--paper2)}
 .field{display:flex;align-items:stretch}
 .field input[type=text]{flex:1;min-width:0;background:transparent;border:0;padding:15px 16px;font-size:16px;font-weight:600}
 .field input[type=text]:focus,.field input[type=text]:focus-visible{outline:none}
