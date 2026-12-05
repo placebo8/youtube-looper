@@ -204,6 +204,7 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:
 .mark.beat .bt small{font:800 10px/1 var(--body);letter-spacing:.04em;color:var(--mute)}
 .mark.beat .bt:active{background:var(--ink);color:var(--paper)}
 .mark.beat .bt:disabled{opacity:.35}
+.gapT{margin-top:14px;border-top:1px solid var(--rule)}
 .barnav{display:grid;grid-template-columns:64px minmax(0,1fr) 64px;border-bottom:1px solid var(--rule);border-top:1px solid var(--rule);margin-top:14px}
 .barnav button{background:none;border:0;height:72px;font-weight:800;font-size:18px;color:var(--ink)}
 .barnav button+button{border-left:1px solid var(--rule)}
@@ -229,9 +230,26 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:
 .grid button.on{background:var(--sig);color:var(--ink)}
 .grid button:active{background:var(--ink);color:var(--paper)}
 .sheet .one{border:0;border-top:1px solid var(--rule);background:var(--ink);color:var(--paper);height:56px;font-weight:800;font-size:14px;flex:none}
+.lockbar{display:grid;grid-template-columns:minmax(0,1fr) 72px;border-bottom:1px solid var(--rule);background:var(--paper)}
+.lockbar #lockFold{display:flex;align-items:center;gap:8px;min-width:0;background:none;border:0;padding:0 16px;height:52px;text-align:left;font-weight:700;font-size:13px;color:var(--mute)}
+#lockSum{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+#lockChev{font-style:normal;visibility:hidden;transition:transform .2s}
+.lockbar.on #lockFold{color:var(--ink)}
+.lockbar.on #lockChev{visibility:visible}
+.lockbar.on.fold #lockChev{transform:rotate(-90deg)}
+.lsw{border:0;border-left:1px solid var(--rule);background:none;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-weight:800;font-size:10px;letter-spacing:.06em}
+.lsw i{position:relative;width:34px;height:20px;border:2px solid currentColor;border-radius:10px}
+.lsw i::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:currentColor;transition:transform .2s}
+.lockbar.on .lsw{background:var(--ink);color:var(--sig)}
+.lockbar.on .lsw i::after{transform:translateX(14px)}
+#secBody.locked{pointer-events:none}
+#secBody.locked .util button,#secBody.locked .mark button,#secBody.locked .nudge button,#secBody.locked .modes button,#secBody.locked .bslide{opacity:.45}
+#secBody.locked.fold{display:none}
 .seg.bars{background-image:linear-gradient(to right,rgba(17,17,17,.55) 1px,transparent 1px);background-repeat:repeat-x;background-position:1px 0}
 </style>
 <section>
+  <div class="lockbar" id="lockBar"><button id="lockFold" aria-expanded="true"><span id="lockSum"></span><em id="lockChev">▾</em></button><button class="lsw" id="lockBtn" role="switch" aria-checked="false"><i></i>LOCK</button></div>
+  <div id="secBody">
   <div class="modes" role="radiogroup" aria-label="구간 정하는 방법">
     <button role="radio" id="modeBar"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M3 8v14M11 8v14M19 8v14M27 8v14M3 15h24" stroke-linecap="square"/></svg><b>BPM 마디</b><small>시작만 찍으면 끝은 자동</small></button>
     <button role="radio" id="modeAb"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M9 6H4v18h5M21 6h5v18h-5" stroke-linecap="square"/></svg><b>A-B 직접</b><small>시작과 끝을 직접 찍기</small></button>
@@ -249,11 +267,6 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:
         <div class="v num" id="bVal2">—</div>
         <div class="bslide" id="bpmDrag2" role="slider" aria-label="곡 BPM" aria-valuemin="30" aria-valuemax="260" tabindex="0"><span class="num" id="bpmB">100</span><small>BPM · ‹ 밀어서 조절 ›</small></div>
       </div>
-    </div>
-    <div class="barnav">
-      <button id="prevBars" aria-label="이전 마디">◀</button>
-      <button id="barPick" aria-haspopup="dialog"><span class="num" id="barRange">—</span><small id="barLenTxt">4 BARS ▾</small></button>
-      <button id="nextBars" aria-label="다음 마디">▶</button>
     </div>
     <div class="mark beat">
       <button class="bt" id="beatPrev" aria-label="1박을 한 박 앞으로">◀<small>BEAT</small></button>
@@ -281,6 +294,16 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:
     <button id="setB">B <small>지금 찍기</small></button>
   </div>
   </div>
+  <div class="util">
+    <button id="toA">A로 돌아가기</button>
+    <button id="clear">구간 지우기</button>
+  </div>
+  </div>
+  <div class="barnav" id="barNav">
+    <button id="prevBars" aria-label="이전 마디">◀</button>
+    <button id="barPick" aria-haspopup="dialog"><span class="num" id="barRange">—</span><small id="barLenTxt">4 BARS ▾</small></button>
+    <button id="nextBars" aria-label="다음 마디">▶</button>
+  </div>
 </section>
 
 <style>
@@ -306,10 +329,6 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:
     <div class="pwrap"><button class="play" id="play"><svg viewBox="0 0 24 24" id="playIco"><path d="M6 4l15 8-15 8z"/></svg><span id="playTxt">Play</span></button><button class="link" id="link" role="switch" aria-checked="false" aria-label="재생할 때 클릭도 같이"><i></i>CLICK</button></div>
     <button class="loop" id="loop" aria-pressed="false">반복<br>OFF</button>
   </div>
-  <div class="util">
-    <button id="toA">A로 돌아가기</button>
-    <button id="clear">구간 지우기</button>
-  </div>
 </section>
 
 <style>
@@ -325,7 +344,7 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:
 .seg-row button:disabled{color:var(--mute);opacity:.4;cursor:default}
 #speedStep{border-bottom:0}
 #speedStep button{font-size:16px}
-.rampHead{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;margin-top:14px;padding:14px 16px;background:none;border:0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);text-align:left;transition:background .2s}
+.rampHead{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;background:none;border:0;border-bottom:1px solid var(--rule);text-align:left;transition:background .2s}
 .rampHead b{display:block;font-size:17px;font-weight:800}
 .rampHead small{display:block;margin-top:3px;font-size:12px;font-weight:600;color:var(--mute)}
 .rampHead.on{background:var(--sig)}
@@ -339,22 +358,23 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:
 #rampBody{transition:opacity .2s}
 #rampBody.off{display:none}
 .nrow{display:grid;grid-template-columns:64px 1fr 64px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
-.nrow button{background:none;border:0;height:84px;font-weight:700;font-size:15px}
+.nrow button{background:none;border:0;height:72px;font-weight:700;font-size:15px}
 .nrow button:active{background:var(--ink);color:var(--paper)}
 .nrow button:disabled{opacity:.3}
-#everyDrag{border-left:1px solid var(--rule);border-right:1px solid var(--rule);display:flex;flex-direction:column;justify-content:center;align-items:center;touch-action:pan-y;cursor:ew-resize;user-select:none;-webkit-user-select:none}
+#everyDrag{border-left:1px solid var(--rule);border-right:1px solid var(--rule);display:flex;flex-direction:column;gap:5px;justify-content:center;align-items:center;touch-action:pan-y;cursor:ew-resize;user-select:none;-webkit-user-select:none}
 #everyDrag.drag{background:var(--paper2)}
 #rampBody:not(.off) #everyDrag .num{color:var(--sig)}
-#everyDrag .num{font-size:56px;transition:transform .2s cubic-bezier(.16,1,.3,1)}
+#everyDrag small{font-size:11px;font-weight:800;letter-spacing:.02em;color:var(--mute)}
+#everyDrag .num{font-size:34px;transition:transform .2s cubic-bezier(.16,1,.3,1)}
 #everyDrag.drag .num{transform:scale(1.06)}
 #everyDrag small{font-size:11px;font-weight:700;color:var(--mute);margin-top:4px}
-.count{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--rule)}
+.count{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--rule);margin-bottom:14px}
 .count b{font-size:17px;font-weight:800}
 .count .num{margin-left:auto;font-size:44px;line-height:1}
 .count button{background:none;border:1px solid var(--rule);height:34px;padding:0 12px;font-weight:700;font-size:13px}
 .count button:active{background:var(--ink);color:var(--paper)}
 </style>
-<section>
+<section class="gapT">
   <div class="sec" style="padding-bottom:18px"><h2>Tempo</h2><p>지금 속도 <b id="rateNow">1.00x</b></p></div>
   <div class="seg-row" id="speedStep"><button id="slower">− 0.05</button><button id="faster">+ 0.05</button></div>
   <div class="seg-row" id="speeds"></div>
@@ -461,6 +481,7 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:
 <script>
 function playUI(p){ if(typeof linkM==='function') linkM(p); $('playTxt').textContent=p?'Pause':'Play'; $('playIco').innerHTML=p?'<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>':'<path d="M6 4l15 8-15 8z"/>'; }
 const $=id=>document.getElementById(id);
+let locked=false, folded=false;   // 구간 잠금
 let mode='yt', yt=null, ytReady=false, vid=null, A=0, B=null, looping=false, gap=0, waiting=false, count=0, curKey='';
 
 // ---- player abstraction ----
@@ -498,6 +519,7 @@ $('url').addEventListener('input',syncClr);
 $('urlClr').addEventListener('pointerdown',e=>e.preventDefault()); // keep keyboard/focus in the field
 $('urlClr').onclick=()=>{ const u=$('url'); u.value=''; u.placeholder='링크 붙여넣기'; syncClr(); u.focus(); };
 $('load').onclick=()=>{
+  setLock(false);
   const id=ytId($('url').value); if(!id){ $('url').value=''; $('url').placeholder='링크를 인식하지 못했어요'; syncClr(); return; }
   setKey('yt:'+id); resetAB();
   if(window.YT&&YT.Player) makeYt(id); else { pendingId=id; loadApi(); }
@@ -542,7 +564,7 @@ function setLm(m){
   lm=m; saveMode(); syncB();
   $('modeBar').classList.toggle('on',m==='bar'); $('modeAb').classList.toggle('on',m==='ab');
   $('modeBar').setAttribute('aria-checked',m==='bar'); $('modeAb').setAttribute('aria-checked',m==='ab');
-  $('barPanel').hidden=m!=='bar'; $('abPanel').hidden=m!=='ab';
+  $('barPanel').hidden=m!=='bar'; $('abPanel').hidden=m!=='ab'; $('barNav').hidden=m!=='bar';
     draw();
 }
 function setBars(n){ bars=Math.max(1,Math.min(64,n)); saveMode(); syncB(); draw(); }
@@ -577,8 +599,8 @@ $('prevBars').onclick=()=>moveBars(-1); $('nextBars').onclick=()=>moveBars(1);
 $('modeBar').onclick=()=>setLm('bar'); $('modeAb').onclick=()=>setLm('ab');
 
 function resetAB(){ A=0; B=null; B1=null; syncB(); setLoop(false); count=0; $('count').textContent=0; draw(); }
-function setA(){ if(!P.ready())return; A=P.t(); if(lm==='bar'){ B1=B1==null?A:A-Math.round((A-B1)/barSec())*barSec(); syncB(); setLoop(true); } else if(B!=null&&B<=A) B=null; draw(); }
-function setB(){ if(lm==='bar'||!P.ready())return; const t=P.t(); if(t<=A+0.2) return; B=t; setLoop(true); draw(); P.seek(A); }
+function setA(){ if(locked||!P.ready())return; A=P.t(); if(lm==='bar'){ B1=B1==null?A:A-Math.round((A-B1)/barSec())*barSec(); syncB(); setLoop(true); } else if(B!=null&&B<=A) B=null; draw(); }
+function setB(){ if(locked||lm==='bar'||!P.ready())return; const t=P.t(); if(t<=A+0.2) return; B=t; setLoop(true); draw(); P.seek(A); }
 $('setA').onclick=setA; $('setA2').onclick=setA; $('setB').onclick=setB;
 document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{
   const [w,v]=b.dataset.n.split(','); const d=P.d()||1e9;
@@ -926,6 +948,17 @@ $('libList').onclick=async e=>{
   }catch(err){ toast('서버에 연결하지 못했어요'); }
   if(LIB_API) await libSync(); else renderLib();
 };
+// ---- 구간 잠금: 모드~찍기까지 잠그고 접기 (라이브러리 곡 = 잠금, 링크 불러오기 = 해제) ----
+function setLock(on){ locked=on; folded=on; showLock(); }
+function showLock(){ $('lockBar').classList.toggle('on',locked); $('lockBar').classList.toggle('fold',locked&&folded);
+  $('lockBtn').setAttribute('aria-checked',locked); $('lockFold').setAttribute('aria-expanded',!(locked&&folded));
+  $('secBody').classList.toggle('locked',locked); $('secBody').classList.toggle('fold',locked&&folded); lockSum(); }
+function lockSum(){ const t=lm==='bar'?'BPM 마디 · A '+fmt2(A)+' · '+fmtBpm(bpm)+' BPM · '+beats+'/4':'A-B · '+fmt(A)+' → '+(B!=null?fmt(B):'—');
+  const el=$('lockSum'); if(el.textContent!==t) el.textContent=t; }
+$('lockBtn').onclick=()=>setLock(!locked);
+$('lockFold').onclick=()=>{ if(!locked) return; folded=!folded; showLock(); };
+setInterval(lockSum,400);
+
 function libLoad(y){
   if(P.ready()&&P.playing()) P.pause(); setM(false);   // 곡을 고르면 노래·클릭 모두 멈춤
   const L=libGet(); if(L[y.vid]){ L[y.vid].t=Date.now(); libPut(L); }
@@ -933,7 +966,7 @@ function libLoad(y){
   if(curVid()!==y.vid){ startAt=y.f; $('url').value='https://youtu.be/'+y.vid; syncClr(); $('load').click(); }
   if(y.beats!==beats) $('beatsRow').querySelector('[data-b="'+y.beats+'"]')?.click();
   setBpm(y.bpm); B1=y.f; A=y.f; setLm('bar'); syncB(); setLoop(true); count=0; $('count').textContent=0; if(P.ready()) P.seek(A); draw();
-  libOpen=null; renderLib(); toast('1마디부터 준비됐어요 · Play를 누르세요');
+  libOpen=null; renderLib(); setLock(true); toast('1마디부터 준비됐어요 · Play를 누르세요');
 }
 // 저장 시트: SAVE = 내 폰에만, SHARE = 공용 라이브러리에도
 function libEntry(){ return {vid:curVid(),title:ytTitle(),f:Math.round(B1*1000)/1000,bpm,beats,part:selPart}; }
