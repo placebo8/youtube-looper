@@ -1,6 +1,7 @@
 // LOOP 공용 라이브러리 API (Cloudflare Worker + D1)
 // 규칙: 남의 항목은 못 고침 · 한 사람은 영상마다 버전 하나 · 신고 3번이면 숨김 · 관리자는 숨기기/삭제/★
 // 사람 구분은 로그인 없이 기기 키(X-Key, 앱이 처음 열릴 때 만든 랜덤 값)의 해시로 해요.
+const PARTS = ['G1', 'G2', 'DR', 'BA', 'KEY', 'BAND'];   // 세션: 기타1·기타2·드럼·베이스·키보드·밴드(보컬/합주)
 const DAY_LIMIT = 30, IP_DAY_LIMIT = 60, HIDE_AT = 3;
 
 const enc = new TextEncoder();
@@ -20,14 +21,15 @@ function clean(b) {
   if (!(f >= 0 && f < 36000)) return 'f';
   if (!(bpm >= 30 && bpm <= 260)) return 'bpm';
   if (!(beats >= 1 && beats <= 8)) return 'beats';
-  return { vid, title, f: Math.round(f * 1000) / 1000, bpm, beats };
+  const part = PARTS.includes(b.part) ? b.part : 'BAND';
+  return { vid, title, f: Math.round(f * 1000) / 1000, bpm, beats, part };
 }
 async function quota(env, k, lim) {
   const day = new Date().toISOString().slice(0, 10);
   const r = await env.DB.prepare('INSERT INTO quota(k,day,n) VALUES(?,?,1) ON CONFLICT(k,day) DO UPDATE SET n=n+1 RETURNING n').bind(k, day).first();
   return r.n <= lim;
 }
-const row = (e, me, admin) => ({ id: e.id, vid: e.vid, title: e.title, f: e.f, bpm: e.bpm, beats: e.beats, uses: e.uses, pinned: !!e.pinned, mine: e.owner === me, ...(admin ? { hidden: !!e.hidden, reports: e.reports } : {}) });
+const row = (e, me, admin) => ({ id: e.id, vid: e.vid, title: e.title, f: e.f, bpm: e.bpm, beats: e.beats, part: e.part || 'BAND', uses: e.uses, pinned: !!e.pinned, mine: e.owner === me, ...(admin ? { hidden: !!e.hidden, reports: e.reports } : {}) });
 
 export default {
   async fetch(req, env) {
@@ -52,9 +54,9 @@ export default {
         const ip = req.headers.get('CF-Connecting-IP') || '';
         if (!admin && (!(await quota(env, 'k:' + me, DAY_LIMIT)) || !(await quota(env, 'ip:' + ip, IP_DAY_LIMIT)))) return json(h, { error: 'limit' }, 429);
         const now = Date.now();
-        const e = await env.DB.prepare(`INSERT INTO entries(vid,title,f,bpm,beats,owner,created,updated) VALUES(?,?,?,?,?,?,?,?)
-          ON CONFLICT(vid,owner) DO UPDATE SET title=excluded.title,f=excluded.f,bpm=excluded.bpm,beats=excluded.beats,updated=excluded.updated RETURNING *`)
-          .bind(b.vid, b.title, b.f, b.bpm, b.beats, me, now, now).first();
+        const e = await env.DB.prepare(`INSERT INTO entries(vid,title,f,bpm,beats,part,owner,created,updated) VALUES(?,?,?,?,?,?,?,?,?)
+          ON CONFLICT(vid,owner) DO UPDATE SET title=excluded.title,f=excluded.f,bpm=excluded.bpm,beats=excluded.beats,part=excluded.part,updated=excluded.updated RETURNING *`)
+          .bind(b.vid, b.title, b.f, b.bpm, b.beats, b.part, me, now, now).first();
         return json(h, { entry: row(e, me, admin) });
       }
       const m = p.match(/^\/entries\/(\d+)(\/(use|report))?$/); if (!m) return json(h, { error: 'not found' }, 404);
@@ -79,13 +81,13 @@ export default {
         if (('pinned' in b || 'hidden' in b) && !admin) return json(h, { error: 'forbidden' }, 403);
         if (!own && !admin) return json(h, { error: 'forbidden' }, 403);
         const n = { ...e };
-        if ('f' in b || 'bpm' in b || 'beats' in b || 'title' in b) { const c = clean({ ...e, ...b, vid: e.vid }); if (typeof c === 'string') return json(h, { error: 'bad ' + c }, 400); Object.assign(n, c); }
+        if ('f' in b || 'bpm' in b || 'beats' in b || 'title' in b || 'part' in b) { const c = clean({ ...e, ...b, vid: e.vid }); if (typeof c === 'string') return json(h, { error: 'bad ' + c }, 400); Object.assign(n, c); }
         if ('pinned' in b) { n.pinned = b.pinned ? 1 : 0; if (n.pinned) n.hidden = 0; }
         if ('hidden' in b) n.hidden = b.hidden ? 1 : 0;
         const stmts = [];
         if (n.pinned && !e.pinned) stmts.push(env.DB.prepare('UPDATE entries SET pinned=0 WHERE vid=?').bind(e.vid)); // ★는 영상마다 하나
-        stmts.push(env.DB.prepare('UPDATE entries SET title=?,f=?,bpm=?,beats=?,pinned=?,hidden=?,reports=CASE WHEN ?=0 THEN 0 ELSE reports END,updated=? WHERE id=?')
-          .bind(n.title, n.f, n.bpm, n.beats, n.pinned, n.hidden, n.hidden, Date.now(), id));
+        stmts.push(env.DB.prepare('UPDATE entries SET title=?,f=?,bpm=?,beats=?,part=?,pinned=?,hidden=?,reports=CASE WHEN ?=0 THEN 0 ELSE reports END,updated=? WHERE id=?')
+          .bind(n.title, n.f, n.bpm, n.beats, n.part || 'BAND', n.pinned, n.hidden, n.hidden, Date.now(), id));
         await env.DB.batch(stmts);
         return json(h, { entry: row(await env.DB.prepare('SELECT * FROM entries WHERE id=?').bind(id).first(), me, admin) });
       }

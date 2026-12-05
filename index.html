@@ -86,6 +86,10 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:
 .vers .acts{display:flex}
 .vers .acts button{background:none;border:0;border-left:1px solid #1112;width:44px;height:48px;font-size:15px;font-weight:800}
 .vers .acts button.on{color:var(--sig)}
+.pb{display:inline-block;min-width:34px;margin-right:8px;padding:3px 5px 2px;border:1.5px solid var(--ink);font:800 11px/1 var(--body);letter-spacing:.02em;text-align:center;vertical-align:2px}
+#libParts,#lsParts{border-top:0}
+#libParts button,#lsParts button{flex:1 1 0;min-width:0;padding:0;font-size:12px;font-weight:800}
+#lsParts{border-bottom:0;border-top:1px solid var(--rule)}
 .libempty{padding:16px;font-size:13px;font-weight:600;color:var(--mute);margin:0}
 .libadd{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;background:var(--sig);border:0;border-bottom:1px solid var(--rule);padding:0 16px;height:52px;font-weight:800;font-size:14px}
 .libadd small{font-weight:600;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -113,6 +117,7 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:
     <input type="file" id="file" accept="audio/*,video/*">
   </div>
   <div id="srcLib" style="display:none">
+    <div class="seg-row" id="libParts"></div>
     <button id="libAdd" class="libadd" disabled>+ SAVE <small id="libAddTxt">영상을 불러오면 저장할 수 있어요</small></button>
     <ul class="lib" id="libList"></ul>
   </div>
@@ -457,6 +462,7 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:
   <div class="card">
     <div class="hd"><b>Library</b><button id="lsClose" aria-label="닫기">✕</button></div>
     <div class="lsum"><b id="lsTitle"></b><span id="lsVals"></span></div>
+    <div class="seg-row" id="lsParts"></div>
     <div class="lbtns"><button id="lsSave">SAVE</button><button id="lsShare">SHARE</button></div>
   </div>
 </div>
@@ -927,10 +933,18 @@ const LIB_API=window.LOOP_LIB_API||'https://loop-library.loop-band1.workers.dev'
 const libGet=()=>{ try{ return JSON.parse(localStorage.getItem('drumLib')||'{}')||{}; }catch(e){ return {}; } };
 const libPut=o=>{ try{ localStorage.setItem('drumLib',JSON.stringify(o)); }catch(e){} };
 function libClean(v,e){ if(!/^[\w-]{11}$/.test(v)||!e) return null; const f=+e.f, b=+e.bpm, bt=Math.round(+e.beats);
-  if(!(f>=0&&b>=30&&b<=260&&bt>=1&&bt<=8)) return null; return {title:String(e.title||'').slice(0,120),f,bpm:b,beats:bt,t:+e.t||Date.now()}; }
+  if(!(f>=0&&b>=30&&b<=260&&bt>=1&&bt<=8)) return null; return {title:String(e.title||'').slice(0,120),f,bpm:b,beats:bt,part:PARTS.includes(e.part)?e.part:'BAND',t:+e.t||Date.now()}; }
 const devKey=(()=>{ try{ let k=localStorage.getItem('drumKey'); if(!k){ k=Array.from(crypto.getRandomValues(new Uint8Array(18)),x=>x.toString(16).padStart(2,'0')).join(''); localStorage.setItem('drumKey',k); } return k; }catch(e){ return ''; } })();
 let adminKey=''; try{ adminKey=localStorage.getItem('drumAdmin')||''; }catch(e){}
 let shared=[], libOpen=null;
+// 세션 배지: 기타1·기타2·드럼·베이스·키보드·밴드(보컬/합주)
+const PARTS=['G1','G2','DR','BA','KEY','BAND'];
+const lsGet=(k,d)=>{ try{ return localStorage.getItem(k)||d; }catch(e){ return d; } }, lsSet=(k,v)=>{ try{ localStorage.setItem(k,v); }catch(e){} };
+let partFilter=lsGet('drumPartFilter','ALL'), lastPart=lsGet('drumPart','BAND'), selPart=lastPart;
+const pbadge=x=>'<b class="pb '+esc(x||'BAND')+'">'+esc(x||'BAND')+'</b>';
+['ALL',...PARTS].forEach(x=>{ const b=document.createElement('button'); b.textContent=x; b.dataset.p=x; b.onclick=()=>{ partFilter=x; lsSet('drumPartFilter',x); renderLib(); }; $('libParts').appendChild(b); });
+PARTS.forEach(x=>{ const b=document.createElement('button'); b.textContent=x; b.dataset.p=x; b.onclick=()=>{ selPart=x; markParts(); }; $('lsParts').appendChild(b); });
+function markParts(){ document.querySelectorAll('#libParts button').forEach(b=>b.classList.toggle('on',b.dataset.p===partFilter)); document.querySelectorAll('#lsParts button').forEach(b=>b.classList.toggle('on',b.dataset.p===selPart)); }
 async function api(path,opt={}){
   if(!LIB_API) throw new Error('off');
   const h={'X-Key':devKey}; if(adminKey) h['X-Admin']=adminKey; if(opt.body){ h['Content-Type']='application/json'; opt.body=JSON.stringify(opt.body); }
@@ -951,18 +965,19 @@ function libGroups(){
     x.vers.push({...e,my:false}); }
   const rank=y=>(y.my?4:0)+(y.pinned?2:0);
   return Object.values(g).map(x=>{ x.vers.sort((a,b)=>rank(b)-rank(a)||(b.uses||0)-(a.uses||0)); return x; })
+    .filter(x=>partFilter==='ALL'||x.vers.some(y=>(y.part||'BAND')===partFilter))
     .sort((a,b)=>(b.t||0)-(a.t||0)||(a.title||'').localeCompare(b.title||''));
 }
 function updAdd(){ const v=curVid(), can=!!v&&lm==='bar'&&B1!=null, t=!v?'영상을 불러오면 저장할 수 있어요':!can?'BPM 마디에서 A를 1마디에 찍어 주세요':(ytTitle()||v);
   $('libAdd').disabled=!can; if($('libAddTxt').textContent!==t) $('libAddTxt').textContent=t; }
 function renderLib(){
-  const ul=$('libList'); const gs=libGroups(), cv=curVid(); updAdd();
-  if(!gs.length){ ul.innerHTML='<li><p class="libempty">아직 저장한 영상이 없어요</p></li>'; return; }
+  const ul=$('libList'); const gs=libGroups(), cv=curVid(); updAdd(); markParts();
+  if(!gs.length){ ul.innerHTML='<li><p class="libempty">'+(partFilter==='ALL'?'아직 저장한 영상이 없어요':partFilter+' 영상이 없어요')+'</p></li>'; return; }
   ul.innerHTML=gs.map(x=>{ const top=x.vers[0], n=x.vers.length;
     const tag=(top.my?'<i>MY</i> · ':'')+(top.pinned?'<i>★</i> · ':'');
-    return '<li data-v="'+esc(x.vid)+'"'+(x.vid===cv?' class="cur"':'')+'><div class="row"><button data-go><span class="t">'+esc(x.title||x.vid)+'</span><span class="s">'+tag+esc(vals(top))+'</span></button>'
+    return '<li data-v="'+esc(x.vid)+'"'+(x.vid===cv?' class="cur"':'')+'><div class="row"><button data-go><span class="t">'+pbadge(top.part)+esc(x.title||x.vid)+'</span><span class="s">'+tag+esc(vals(top))+'</span></button>'
       +'<button data-more aria-expanded="'+(libOpen===x.vid)+'">'+(libOpen===x.vid?'▴':n>1?n+' ▾':'▾')+'</button></div>'
-      +(libOpen===x.vid?'<ol class="vers">'+x.vers.map((y,i)=>'<li><button data-use="'+i+'">'+esc(vals(y))+'<small>'+[y.my?'MY'+(y.shared?' · 공유됨':''):'',y.pinned?'★':'',y.hidden?'숨김':'',y.uses?y.uses+'회 사용':''].filter(Boolean).join(' · ')+'</small></button><span class="acts">'
+      +(libOpen===x.vid?'<ol class="vers">'+x.vers.map((y,i)=>'<li><button data-use="'+i+'">'+pbadge(y.part)+esc(vals(y))+'<small>'+[y.my?'MY'+(y.shared?' · 공유됨':''):'',y.pinned?'★':'',y.hidden?'숨김':'',y.uses?y.uses+'회 사용':''].filter(Boolean).join(' · ')+'</small></button><span class="acts">'
         +(adminKey&&y.id?'<button data-pin="'+i+'" class="'+(y.pinned?'on':'')+'" aria-label="대표로">★</button>':'')
         +(!y.my&&y.id&&!adminKey?'<button data-rep="'+i+'" aria-label="신고">⚑</button>':'')
         +(y.my||adminKey?'<button data-del="'+i+'" aria-label="삭제">✕</button>':'')+'</span></li>').join('')+'</ol>':'')+'</li>'; }).join('');
@@ -992,12 +1007,12 @@ function libLoad(y){
   libOpen=null; renderLib(); toast('1마디부터 준비됐어요 · Play를 누르세요');
 }
 // 저장 시트: SAVE = 내 폰에만, SHARE = 공용 라이브러리에도
-function libEntry(){ return {vid:curVid(),title:ytTitle(),f:Math.round(B1*1000)/1000,bpm,beats}; }
-$('libAdd').onclick=()=>{ const e=libEntry(); if(!e.vid||B1==null) return;
+function libEntry(){ return {vid:curVid(),title:ytTitle(),f:Math.round(B1*1000)/1000,bpm,beats,part:selPart}; }
+$('libAdd').onclick=()=>{ const v=curVid(), mine=libGet()[v]; selPart=(mine&&mine.part)||lastPart; markParts(); const e=libEntry(); if(!e.vid||B1==null) return;
   $('lsTitle').textContent=e.title||e.vid; $('lsVals').textContent=vals(e); $('lsShare').disabled=!LIB_API; $('libSheet').hidden=false; };
 const lsClose=()=>{ $('libSheet').hidden=true; };
 $('lsBg').onclick=lsClose; $('lsClose').onclick=lsClose;
-function libSaveLocal(e){ const L=libGet(); L[e.vid]={title:e.title,f:e.f,bpm:e.bpm,beats:e.beats,t:Date.now()}; libPut(L); }
+function libSaveLocal(e){ const L=libGet(); L[e.vid]={title:e.title,f:e.f,bpm:e.bpm,beats:e.beats,part:e.part,t:Date.now()}; libPut(L); lastPart=e.part; lsSet('drumPart',e.part); }
 $('lsSave').onclick=()=>{ libSaveLocal(libEntry()); lsClose(); renderLib(); toast('내 라이브러리에 저장했어요'); };
 $('lsShare').onclick=async()=>{ const e=libEntry(); libSaveLocal(e); $('lsShare').disabled=true;
   try{ await api('/entries',{method:'POST',body:e}); toast('공유했어요 · 모두의 라이브러리에 보여요'); }

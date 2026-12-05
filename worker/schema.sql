@@ -6,6 +6,7 @@ CREATE TABLE IF NOT EXISTS entries(
   f REAL NOT NULL,               -- 1마디 첫 박 (초)
   bpm REAL NOT NULL,
   beats INTEGER NOT NULL,
+  part TEXT NOT NULL DEFAULT 'BAND',   -- 세션: G1 G2 DR BA KEY BAND
   owner TEXT NOT NULL,           -- 기기 키의 SHA-256 (원래 키는 저장 안 함)
   uses INTEGER NOT NULL DEFAULT 0,
   reports INTEGER NOT NULL DEFAULT 0,
