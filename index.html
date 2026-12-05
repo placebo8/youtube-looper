@@ -210,8 +210,10 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:
   <div class="seg-row" id="speeds"></div>
   <button class="rampHead" id="rampBtn" role="switch" aria-checked="false"><span><b>점점 빠르게</b><small id="rampDesc"></small></span><span class="sw"><i></i><em id="rampSw">OFF</em></span></button>
   <div id="rampBody" class="off">
-    <div class="rowlbl">몇 번 반복할 때마다 0.05x씩 올릴까요</div>
+    <div class="rowlbl">몇 번 반복할 때마다 올릴까요</div>
     <div class="nrow"><button data-ev="-1">−1</button><div id="everyDrag"><span class="num" id="every">2</span><small>회마다 · ‹ 밀어서 조절 ›</small></div><button data-ev="1">+1</button></div>
+    <div class="rowlbl">한 번에 올릴 양</div>
+    <div class="seg-row" id="rampStep"></div>
     <div class="rowlbl">목표 속도</div>
     <div class="seg-row" id="rampTo"></div>
   </div>
@@ -407,12 +409,12 @@ $('faster').onclick=()=>setRate(rate+STEP);
 buildSpeeds();
 
 // ---- ramp (점점 빠르게) ----
-let ramp=false, rampEvery=2, rampTo=1;
-function nextRate(){ return Math.min(rampTo,rate+STEP); }
+let ramp=false, rampEvery=2, rampTo=1, rampStep=0.05;
+function nextRate(){ return Math.min(rampTo,rate+rampStep); }
 function updRamp(){
   $('rampBtn').classList.toggle('on',ramp); $('rampBtn').setAttribute('aria-checked',ramp); $('rampSw').textContent=ramp?'ON':'OFF';
   $('rampBody').classList.toggle('off',!ramp);
-  $('rampDesc').textContent=!ramp?'꺼져 있어요 · 누르면 켜져요':rate>=rampTo-0.001?'켜짐 · 목표 속도 '+rampTo.toFixed(2)+'x에 도달했어요':'켜짐 · '+rampEvery+'회마다 0.05x씩, '+rampTo.toFixed(2)+'x까지';
+  $('rampDesc').textContent=!ramp?'꺼져 있어요 · 누르면 켜져요':rate>=rampTo-0.001?'켜짐 · 목표 속도 '+rampTo.toFixed(2)+'x에 도달했어요':'켜짐 · '+rampEvery+'회마다 +'+rampStep.toFixed(2)+'x씩, '+rampTo.toFixed(2)+'x까지';
   $('every').textContent=rampEvery;
   document.querySelectorAll('.nrow button').forEach(b=>b.disabled=+b.dataset.ev<0?rampEvery<=1:rampEvery>=20);
 }
@@ -426,6 +428,7 @@ document.querySelectorAll('.nrow button').forEach(b=>b.onclick=()=>setEvery(ramp
   el.onpointerup=end; el.onpointercancel=end;
 })();
 [0.8,0.85,0.9,0.95,1].forEach(r=>{ const b=document.createElement('button'); b.textContent=r.toFixed(2)+'x'; b.onclick=()=>{ rampTo=r; document.querySelectorAll('#rampTo button').forEach(x=>x.classList.toggle('on',x===b)); updRamp(); }; if(r===rampTo) b.classList.add('on'); $('rampTo').appendChild(b); });
+[0.05,0.1].forEach(v=>{ const b=document.createElement('button'); b.textContent='+'+v.toFixed(2)+'x'; b.onclick=()=>{ rampStep=v; document.querySelectorAll('#rampStep button').forEach(x=>x.classList.toggle('on',x===b)); updRamp(); }; if(v===rampStep) b.classList.add('on'); $('rampStep').appendChild(b); });
 window.rampReady=true; updRamp();
 
 // ---- metronome ----
