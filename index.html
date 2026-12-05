@@ -204,6 +204,7 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:
 .mark.beat .bt small{font:800 10px/1 var(--body);letter-spacing:.04em;color:var(--mute)}
 .mark.beat .bt:active{background:var(--ink);color:var(--paper)}
 .mark.beat .bt:disabled{opacity:.35}
+.gapT{margin-top:14px;border-top:1px solid var(--rule)}
 .barnav{display:grid;grid-template-columns:64px minmax(0,1fr) 64px;border-bottom:1px solid var(--rule);border-top:1px solid var(--rule);margin-top:14px}
 .barnav button{background:none;border:0;height:72px;font-weight:800;font-size:18px;color:var(--ink)}
 .barnav button+button{border-left:1px solid var(--rule)}
@@ -372,7 +373,7 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:
 .count button{background:none;border:1px solid var(--rule);height:34px;padding:0 12px;font-weight:700;font-size:13px}
 .count button:active{background:var(--ink);color:var(--paper)}
 </style>
-<section>
+<section class="gapT">
   <div class="sec" style="padding-bottom:18px"><h2>Tempo</h2><p>지금 속도 <b id="rateNow">1.00x</b></p></div>
   <div class="seg-row" id="speedStep"><button id="slower">− 0.05</button><button id="faster">+ 0.05</button></div>
   <div class="seg-row" id="speeds"></div>
