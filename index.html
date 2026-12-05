@@ -213,9 +213,10 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:
 .sheet .hd{display:flex;justify-content:space-between;align-items:center;padding:14px 16px 12px}
 .sheet .hd b{font:400 26px/1 var(--disp);text-transform:uppercase}
 .sheet .hd button{background:none;border:0;width:44px;height:44px;margin:-10px -12px -10px 0;font-size:20px;font-weight:800}
-.sheet .seg-row{border-bottom:0}
+.sheet .seg-row{border-bottom:0;flex:none}
+.sheet .hd{flex:none}
 .sheet .seg-row button{flex:1 1 0;min-width:0;padding:0}
-.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));overflow-y:auto;border-top:1px solid var(--rule);border-left:0}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:56px;align-content:start;flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;border-top:1px solid var(--rule);border-left:0}
 .grid button{background:none;border:0;border-right:1px solid var(--rule);border-bottom:1px solid var(--rule);height:56px;font:400 20px/1 var(--disp);font-variant-numeric:tabular-nums;color:var(--ink)}
 .grid button:nth-child(4n){border-right:0}
 .grid button.pre{color:var(--mute)}
@@ -323,7 +324,7 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:
 .rampHead.on .sw i{transform:translateX(30px);background:var(--sig)}
 .rampHead.on .sw em{right:auto;left:9px;color:var(--paper)}
 #rampBody{transition:opacity .2s}
-#rampBody.off{opacity:.45}
+#rampBody.off{display:none}
 .nrow{display:grid;grid-template-columns:64px 1fr 64px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
 .nrow button{background:none;border:0;height:84px;font-weight:700;font-size:15px}
 .nrow button:active{background:var(--ink);color:var(--paper)}
@@ -420,37 +421,11 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:
 </section>
 
 <style>
-.save .field{border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
-.saved{list-style:none;padding:0}
-.saved li{display:grid;grid-template-columns:1fr auto auto;align-items:center;border-bottom:1px solid var(--rule)}
-.saved li span{padding:12px 16px;font-weight:700;font-size:15px}
-.saved small{display:block;color:var(--mute);font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
-.saved li button{background:none;border:0;border-left:1px solid var(--rule);height:100%;min-height:56px;padding:0 16px;font-weight:700;font-size:13px}
-.saved li button:first-of-type{background:var(--sig)}
-.saved li button svg{width:14px;height:14px;stroke:var(--ink);stroke-width:2.2}
-.share{display:grid;grid-template-columns:1fr 1fr 1fr;border-bottom:1px solid var(--rule)}
-.share button{background:none;border:0;height:48px;font-weight:700;font-size:13px}
-.share button+button{border-left:1px solid var(--rule)}
-.share button:active{background:var(--ink);color:var(--paper)}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;font-size:13px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center;z-index:9}
 .toast.on{opacity:1}
 .foot{padding:16px 16px 28px;font-size:12px;color:var(--mute);line-height:1.6}
 </style>
-<section class="save">
-  <div class="sec"><h2>Saved</h2><p>이 브라우저에 저장돼요 · 내보내기로 옮겨요</p></div>
-  <div class="field" style="margin-top:10px">
-    <input type="text" id="secName" placeholder="구간 이름 · 예: 2절 필인">
-    <button id="save">저장</button>
-  </div>
-  <ul class="saved" id="saved"></ul>
-  <div class="share">
-    <button id="shareBtn">링크 공유</button>
-    <button id="exportBtn">내보내기</button>
-    <button id="importBtn">가져오기</button>
-  </div>
-  <input type="file" id="importFile" accept="application/json,.json" hidden>
-  <p class="foot">PC 단축키 · Space 재생/정지 · A, B 지점 찍기 · L 반복 · ← → 1초 이동 · [ ] 이전/다음 마디(BPM 마디 모드)</p>
-</section>
+<p class="foot">PC 단축키 · Space 재생/정지 · A, B 지점 찍기 · L 반복 · ← → 1초 이동 · [ ] 이전/다음 마디(BPM 마디 모드)</p>
 <div class="sheet" id="sheet" hidden role="dialog" aria-label="마디 고르기">
   <div class="bg" id="shBg"></div>
   <div class="card">
@@ -844,52 +819,13 @@ function draw(t){
   bar.onpointercancel=()=>{ st=null; drag=false; };
 })();
 
-// ---- saved sections ----
-function store(){ try{ return JSON.parse(localStorage.getItem('drumLoops')||'{}'); }catch(e){ return {}; } }
-function put(o){ try{ localStorage.setItem('drumLoops',JSON.stringify(o)); }catch(e){} }
-function setKey(k){ curKey=k; renderSaved(); }
-function renderSaved(){
-  const ul=$('saved'); ul.innerHTML=''; if(!curKey) return;
-  (store()[curKey]||[]).forEach((s,i)=>{
-    const li=document.createElement('li');
-    li.innerHTML='<span></span><button>불러오기</button><button aria-label="삭제"><svg viewBox="0 0 14 14" fill="none"><path d="M2 2l10 10M12 2L2 12"/></svg></button>';
-    li.querySelector('span').innerHTML=s.n.replace(/</g,'&lt;')+'<br><small>'+(s.m==='bar'?fmt2(s.a)+' · '+s.bars+'마디 · '+fmtBpm(s.bpm)+' BPM':fmt(s.a)+' → '+fmt(s.b))+' · '+s.r+'x</small>';
-    const [ld,del]=li.querySelectorAll('button');
-    ld.onclick=()=>{ A=s.a; B=s.b; setRate(s.r); if(s.m==='bar'&&s.bars){ bars=s.bars; if(s.beats&&s.beats!==beats) $('beatsRow').querySelector('[data-b="'+s.beats+'"]')?.click(); }
-      if(s.bpm) setBpm(s.bpm); B1=s.m==='bar'?(typeof s.f==='number'?s.f:s.a):null; setLm(s.m==='bar'?'bar':'ab'); setLoop(true); P.seek(A); count=0; $('count').textContent=0; draw(); };
-    del.onclick=()=>{ const o=store(); o[curKey].splice(i,1); put(o); renderSaved(); };
-    ul.appendChild(li);
-  });
-}
-$('save').onclick=()=>{
-  if(!curKey||B==null) return;
-  const o=store(), it={n:$('secName').value.trim()||('구간 '+(((o[curKey]||[]).length)+1)),a:A,b:B,r:rate,bpm};
-  if(lm==='bar'){ it.m='bar'; it.bars=bars; it.beats=beats; if(B1!=null) it.f=B1; }
-  (o[curKey]=o[curKey]||[]).push(it);
-  put(o); $('secName').value=''; renderSaved();
-};
+// 구간 저장(drumLoops)은 마디 고르기·라이브러리로 대신해서 뺐어요. 예전 데이터는 폰에 그대로 남아 있어요.
+function setKey(k){ curKey=k; }
 
-// ---- share link / export / import ----
+// ---- toast / 공유 링크 열기 ----
 function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(toast.h); toast.h=setTimeout(()=>t.classList.remove('on'),2200); }
 const num=x=>String(Math.round(x*100)/100);
 function parseT(v){ if(v==null||v==='') return null; const m=String(v).match(/^(?:(\d+):)?(\d+(?:\.\d+)?)$/); if(!m) return null; return (m[1]?+m[1]*60:0)+ +m[2]; }
-function shareUrl(){
-  const u=new URL(location.href.split(/[?#]/)[0]);
-  u.searchParams.set('v',curKey.slice(3));
-  if(A>0) u.searchParams.set('a',num(A));
-  if(B!=null) u.searchParams.set('b',num(B));
-  if(Math.abs(rate-1)>0.001) u.searchParams.set('r',num(rate));
-  u.searchParams.set('bpm',fmtBpm(bpm));
-  if(lm==='bar'){ u.searchParams.set('m','bar'); u.searchParams.set('bars',bars); u.searchParams.set('bt',beats); if(B1!=null&&Math.abs(B1-A)>0.001) u.searchParams.set('f',num(B1)); }
-  return u.toString();
-}
-$('shareBtn').onclick=async()=>{
-  if(mode!=='yt'||!curKey.startsWith('yt:')){ toast(mode==='file'?'내 파일은 링크로 공유할 수 없어요':'먼저 YouTube 링크를 불러와 주세요'); return; }
-  const url=shareUrl();
-  if(navigator.share&&matchMedia('(pointer:coarse)').matches){ try{ await navigator.share({title:'LOOP 구간',url}); return; }catch(e){ if(e.name==='AbortError') return; } }
-  try{ await navigator.clipboard.writeText(url); toast('링크를 복사했어요'); }
-  catch(e){ prompt('이 링크를 복사하세요',url); }
-};
 // ?v=영상&a=시작&b=끝&r=속도&bpm=템포 로 열면 그 구간을 바로 불러온다
 (()=>{
   const q=new URLSearchParams(location.search), id=q.get('v')&&ytId(q.get('v')); if(!id) return;
@@ -903,37 +839,6 @@ $('shareBtn').onclick=async()=>{
   history.replaceState(null,'',location.pathname);
   toast('공유받은 구간을 불러왔어요 · Play를 누르세요');
 })();
-$('exportBtn').onclick=()=>{
-  const o=store(); const n=Object.values(o).reduce((k,l)=>k+l.length,0);
-  if(!n&&!Object.keys(libGet()).length){ toast('내보낼 구간이 없어요'); return; }
-  const blob=new Blob([JSON.stringify({app:'loop',version:1,exported:new Date().toISOString(),loops:o,library:libGet()},null,2)],{type:'application/json'});
-  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='loop-sections-'+new Date().toISOString().slice(0,10)+'.json';
-  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),1000);
-  toast(n+'개 구간을 내보냈어요');
-};
-$('importBtn').onclick=()=>$('importFile').click();
-$('importFile').onchange=async e=>{
-  const f=e.target.files[0]; e.target.value=''; if(!f) return;
-  let data; try{ data=JSON.parse(await f.text()); }catch(err){ toast('파일을 읽지 못했어요'); return; }
-  const src=data&&data.loops&&typeof data.loops==='object'?data.loops:data;
-  if(!src||typeof src!=='object'||Array.isArray(src)){ toast('LOOP 구간 파일이 아니에요'); return; }
-  const o=store(); let added=0;
-  if(data&&data.library&&typeof data.library==='object'){ const L=libGet(); for(const [v,e] of Object.entries(data.library)){ const c=libClean(v,e); if(c&&!L[v]){ L[v]=c; added++; } } libPut(L); }
-  for(const [k,list] of Object.entries(src)){
-    if(!/^(yt|file):/.test(k)||!Array.isArray(list)) continue;
-    const cur=o[k]=o[k]||[];
-    for(const s of list){
-      if(!s||typeof s.a!=='number'||typeof s.b!=='number'||!(s.b>s.a)) continue;
-      const it={n:String(s.n||'구간').slice(0,80),a:s.a,b:s.b,r:typeof s.r==='number'?s.r:1}; if(typeof s.bpm==='number') it.bpm=s.bpm;
-      if(s.m==='bar'&&s.bars>=1&&s.bars<=64&&s.beats>=1&&s.beats<=8&&it.bpm){ it.m='bar'; it.bars=Math.round(s.bars); it.beats=Math.round(s.beats); if(typeof s.f==='number') it.f=s.f; }
-      if(cur.some(x=>x.n===it.n&&Math.abs(x.a-it.a)<0.01&&Math.abs(x.b-it.b)<0.01)) continue;
-      cur.push(it); added++;
-    }
-    if(!cur.length) delete o[k];
-  }
-  put(o); renderSaved(); renderLib(); toast(added?added+'개를 가져왔어요':'새로 가져올 게 없어요');
-};
-
 // ---- library: 내 폰(localStorage drumLib) + 공용 서버(LIB_API) ----
 // 항목 = 영상 하나의 1마디 첫 박(f) · 곡 BPM · 박자. 누르면 BPM 마디 모드로 A가 첫 박에 맞춰져요.
 const LIB_API=window.LOOP_LIB_API||'https://loop-library.loop-band1.workers.dev';   // 공용 서버 주소 (Cloudflare Worker). 비어 있으면 내 라이브러리만 써요.
