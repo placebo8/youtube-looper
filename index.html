@@ -95,10 +95,11 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:
 .vers .acts{display:flex}
 .vers .acts button{background:none;border:0;border-left:1px solid #1112;width:44px;height:48px;font-size:15px;font-weight:800}
 .vers .acts button.on{color:var(--sig)}
-.pb{display:inline-block;min-width:34px;margin-right:8px;padding:3px 5px 2px;border:1.5px solid var(--ink);font:800 11px/1 var(--body);letter-spacing:.02em;text-align:center;vertical-align:2px}
+.pb{display:inline-block;min-width:34px;margin-right:6px;padding:3px 5px 2px;border:1.5px solid var(--ink);font:800 11px/1 var(--body);letter-spacing:.02em;text-align:center;vertical-align:2px}
 #libParts,#lsParts{border-top:0}
 #libParts button,#lsParts button{flex:1 1 0;min-width:0;padding:0;font-size:12px;font-weight:800}
 #lsParts{border-bottom:0;border-top:1px solid var(--rule)}
+#lsParts button.has::after{content:'';display:block;width:5px;height:5px;border-radius:50%;background:currentColor;margin:3px auto 0}
 .libempty{padding:16px;font-size:13px;font-weight:600;color:var(--mute);margin:0}
 .libadd{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;background:var(--sig);border:0;border-bottom:1px solid var(--rule);padding:0 16px;height:52px;font-weight:800;font-size:14px}
 .libadd small{font-weight:600;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -880,13 +881,17 @@ function parseT(v){ if(v==null||v==='') return null; const m=String(v).match(/^(
 // ---- library: 내 폰(localStorage drumLib) + 공용 서버(LIB_API) ----
 // 항목 = 영상 하나의 1마디 첫 박(f) · 곡 BPM · 박자. 누르면 BPM 마디 모드로 A가 첫 박에 맞춰져요.
 const LIB_API=window.LOOP_LIB_API||'https://loop-library.loop-band1.workers.dev';   // 공용 서버 주소 (Cloudflare Worker). 비어 있으면 내 라이브러리만 써요.
-const libGet=()=>{ try{ return JSON.parse(localStorage.getItem('drumLib')||'{}')||{}; }catch(e){ return {}; } };
+// 내 폰 저장 키 = 영상ID|태그 (같은 영상도 태그마다 하나씩). 예전 키(영상ID만)는 읽을 때 바꿔요.
+const lk=(v,p)=>v+'|'+(p||'BAND');
+const libGet=()=>{ let o; try{ o=JSON.parse(localStorage.getItem('drumLib')||'{}')||{}; }catch(e){ return {}; }
+  for(const k of Object.keys(o)) if(!k.includes('|')){ const n=lk(k,o[k]&&o[k].part); if(!o[n]) o[n]=o[k]; delete o[k]; }
+  return o; };
 const libPut=o=>{ try{ localStorage.setItem('drumLib',JSON.stringify(o)); }catch(e){} };
 function libClean(v,e){ if(!/^[\w-]{11}$/.test(v)||!e) return null; const f=+e.f, b=+e.bpm, bt=Math.round(+e.beats);
   if(!(f>=0&&b>=30&&b<=260&&bt>=1&&bt<=8)) return null; return {title:String(e.title||'').slice(0,120),f,bpm:b,beats:bt,part:PARTS.includes(e.part)?e.part:'BAND',t:+e.t||Date.now()}; }
 const devKey=(()=>{ try{ let k=localStorage.getItem('drumKey'); if(!k){ k=Array.from(crypto.getRandomValues(new Uint8Array(18)),x=>x.toString(16).padStart(2,'0')).join(''); localStorage.setItem('drumKey',k); } return k; }catch(e){ return ''; } })();
 let adminKey=''; try{ adminKey=localStorage.getItem('drumAdmin')||''; }catch(e){}
-let shared=[], libOpen=null;
+let shared=[], libOpen=null, curLk='';   // curLk = 지금 맞추고 있는 내 라이브러리 항목 (영상ID|태그)
 // 세션 배지: 기타1·기타2·드럼·베이스·키보드·밴드(보컬/합주)
 const PARTS=['G1','G2','DR','BA','KEY','BAND'];
 const lsGet=(k,d)=>{ try{ return localStorage.getItem(k)||d; }catch(e){ return d; } }, lsSet=(k,v)=>{ try{ localStorage.setItem(k,v); }catch(e){} };
@@ -894,7 +899,7 @@ let partFilter=lsGet('drumPartFilter','ALL'), lastPart=lsGet('drumPart','BAND'),
 const pbadge=x=>'<b class="pb '+esc(x||'BAND')+'">'+esc(x||'BAND')+'</b>';
 ['ALL',...PARTS].forEach(x=>{ const b=document.createElement('button'); b.textContent=x; b.dataset.p=x; b.onclick=()=>{ partFilter=x; lsSet('drumPartFilter',x); renderLib(); }; $('libParts').appendChild(b); });
 PARTS.forEach(x=>{ const b=document.createElement('button'); b.textContent=x; b.dataset.p=x; b.onclick=()=>{ selPart=x; markParts(); }; $('lsParts').appendChild(b); });
-function markParts(){ document.querySelectorAll('#libParts button').forEach(b=>b.classList.toggle('on',b.dataset.p===partFilter)); document.querySelectorAll('#lsParts button').forEach(b=>b.classList.toggle('on',b.dataset.p===selPart)); }
+function markParts(){ document.querySelectorAll('#libParts button').forEach(b=>b.classList.toggle('on',b.dataset.p===partFilter)); const L=libGet(), v=curVid(); document.querySelectorAll('#lsParts button').forEach(b=>{ b.classList.toggle('on',b.dataset.p===selPart); b.classList.toggle('has',!!v&&!!L[lk(v,b.dataset.p)]); }); }
 async function api(path,opt={}){
   if(!LIB_API) throw new Error('off');
   const h={'X-Key':devKey}; if(adminKey) h['X-Admin']=adminKey; if(opt.body){ h['Content-Type']='application/json'; opt.body=JSON.stringify(opt.body); }
@@ -909,13 +914,16 @@ const vals=e=>fmt(e.f)+' · '+fmtBpm(e.bpm)+' BPM · '+e.beats+'/4';
 // 영상별로 묶기: 내 것 → ★ → 많이 쓴 순
 function libGroups(){
   const L=libGet(), g={};
-  for(const [v,e] of Object.entries(L)) (g[v]=g[v]||{vid:v,title:e.title,t:e.t,vers:[]}).vers.push({...e,vid:v,my:true});
+  for(const [k,e] of Object.entries(L)){ const v=k.split('|')[0], x=g[v]=g[v]||{vid:v,title:e.title,t:0,vers:[]}; x.t=Math.max(x.t,e.t||0); if(!x.title) x.title=e.title; x.vers.push({...e,vid:v,my:true,key:k}); }
   for(const e of shared){ const x=g[e.vid]=g[e.vid]||{vid:e.vid,title:e.title,t:0,vers:[]}; if(!x.title) x.title=e.title;
-    const my=x.vers.find(y=>y.my&&!y.id); if(e.mine&&my){ my.id=e.id; my.shared=true; my.uses=e.uses; my.pinned=e.pinned; my.hidden=e.hidden; continue; }
+    const my=x.vers.find(y=>y.my&&!y.id&&(y.part||'BAND')===(e.part||'BAND')); if(e.mine&&my){ my.id=e.id; my.shared=true; my.uses=e.uses; my.pinned=e.pinned; my.hidden=e.hidden; continue; }
     x.vers.push({...e,my:false}); }
+  // 필터를 고르면 그 태그 버전만 · 줄 대표(top) = 내 것 → ★ → 많이 쓴 순 · 펼친 목록은 태그 순으로 묶어서
   const rank=y=>(y.my?4:0)+(y.pinned?2:0);
-  return Object.values(g).map(x=>{ x.vers.sort((a,b)=>rank(b)-rank(a)||(b.uses||0)-(a.uses||0)); return x; })
-    .filter(x=>partFilter==='ALL'||x.vers.some(y=>(y.part||'BAND')===partFilter))
+  return Object.values(g).map(x=>{ if(partFilter!=='ALL') x.vers=x.vers.filter(y=>(y.part||'BAND')===partFilter);
+      const by=(a,b)=>rank(b)-rank(a)||(b.uses||0)-(a.uses||0); x.top=[...x.vers].sort(by)[0];
+      x.vers.sort((a,b)=>PARTS.indexOf(a.part||'BAND')-PARTS.indexOf(b.part||'BAND')||by(a,b)); x.parts=PARTS.filter(p=>x.vers.some(y=>(y.part||'BAND')===p)); return x; })
+    .filter(x=>x.vers.length)
     .sort((a,b)=>(b.t||0)-(a.t||0)||(a.title||'').localeCompare(b.title||''));
 }
 function updAdd(){ const v=curVid(), can=!!v&&lm==='bar'&&B1!=null, t=!v?'영상을 불러오면 저장할 수 있어요':!can?'BPM 마디에서 A를 1마디에 찍어 주세요':(ytTitle()||v);
@@ -923,9 +931,9 @@ function updAdd(){ const v=curVid(), can=!!v&&lm==='bar'&&B1!=null, t=!v?'영상
 function renderLib(){
   const ul=$('libList'); const gs=libGroups(), cv=curVid(); updAdd(); markParts();
   if(!gs.length){ ul.innerHTML='<li><p class="libempty">'+(partFilter==='ALL'?'아직 저장한 영상이 없어요':partFilter+' 영상이 없어요')+'</p></li>'; return; }
-  ul.innerHTML=gs.map(x=>{ const top=x.vers[0], n=x.vers.length;
+  ul.innerHTML=gs.map(x=>{ const top=x.top, n=x.vers.length;
     const tag=(top.my?'<i>MY</i> · ':'')+(top.pinned?'<i>★</i> · ':'');
-    return '<li data-v="'+esc(x.vid)+'"'+(x.vid===cv?' class="cur"':'')+'><div class="row"><button data-go><span class="t">'+pbadge(top.part)+esc(x.title||x.vid)+'</span><span class="s">'+tag+esc(vals(top))+'</span></button>'
+    return '<li data-v="'+esc(x.vid)+'"'+(x.vid===cv?' class="cur"':'')+'><div class="row"><button data-go><span class="t">'+x.parts.map(pbadge).join('')+esc(x.title||x.vid)+'</span><span class="s">'+tag+esc(vals(top))+'</span></button>'
       +'<button data-more aria-expanded="'+(libOpen===x.vid)+'">'+(libOpen===x.vid?'▴':n>1?n+' ▾':'▾')+'</button></div>'
       +(libOpen===x.vid?'<ol class="vers">'+x.vers.map((y,i)=>'<li><button data-use="'+i+'">'+pbadge(y.part)+esc(vals(y))+'<small>'+[y.my?'MY'+(y.shared?' · 공유됨':''):'',y.pinned?'★':'',y.hidden?'숨김':'',y.uses?y.uses+'회 사용':''].filter(Boolean).join(' · ')+'</small></button><span class="acts">'
         +(adminKey&&y.id?'<button data-pin="'+i+'" class="'+(y.pinned?'on':'')+'" aria-label="대표로">★</button>':'')
@@ -935,14 +943,14 @@ function renderLib(){
 $('libList').onclick=async e=>{
   const b=e.target.closest('button'); if(!b) return; const li=b.closest('[data-v]'), vid=li.dataset.v, x=libGroups().find(g=>g.vid===vid); if(!x) return;
   if(b.hasAttribute('data-more')){ libOpen=libOpen===vid?null:vid; renderLib(); return; }
-  if(b.hasAttribute('data-go')) return libLoad(x.vers[0]);
+  if(b.hasAttribute('data-go')) return libLoad(x.top);
   const y=x.vers[+(b.dataset.use??b.dataset.pin??b.dataset.rep??b.dataset.del)];
   if(b.dataset.use!=null) return libLoad(y);
   try{
     if(b.dataset.pin!=null){ await api('/entries/'+y.id,{method:'PATCH',body:{pinned:!y.pinned}}); toast(y.pinned?'★ 뺐어요':'이 버전을 대표로 정했어요'); }
     if(b.dataset.rep!=null){ await api('/entries/'+y.id+'/report',{method:'POST'}); toast('신고했어요'); }
     if(b.dataset.del!=null){
-      if(y.my){ const L=libGet(); delete L[vid]; libPut(L); if(y.id) await api('/entries/'+y.id,{method:'DELETE'}).catch(()=>{}); }
+      if(y.my){ const L=libGet(); delete L[y.key]; libPut(L); if(y.id) await api('/entries/'+y.id,{method:'DELETE'}).catch(()=>{}); }
       else await api('/entries/'+y.id,{method:'DELETE'});
       toast('지웠어요'); }
   }catch(err){ toast('서버에 연결하지 못했어요'); }
@@ -961,7 +969,7 @@ setInterval(lockSum,400);
 
 function libLoad(y){
   if(P.ready()&&P.playing()) P.pause(); setM(false);   // 곡을 고르면 노래·클릭 모두 멈춤
-  const L=libGet(); if(L[y.vid]){ L[y.vid].t=Date.now(); libPut(L); }
+  const L=libGet(), k=lk(y.vid,y.part); if(L[k]){ L[k].t=Date.now(); libPut(L); } curLk=k;
   if(y.id&&!y.my) api('/entries/'+y.id+'/use',{method:'POST'}).catch(()=>{});
   if(curVid()!==y.vid){ startAt=y.f; $('url').value='https://youtu.be/'+y.vid; syncClr(); $('load').click(); }
   if(y.beats!==beats) $('beatsRow').querySelector('[data-b="'+y.beats+'"]')?.click();
@@ -970,18 +978,18 @@ function libLoad(y){
 }
 // 저장 시트: SAVE = 내 폰에만, SHARE = 공용 라이브러리에도
 function libEntry(){ return {vid:curVid(),title:ytTitle(),f:Math.round(B1*1000)/1000,bpm,beats,part:selPart}; }
-$('libAdd').onclick=()=>{ const v=curVid(), mine=libGet()[v]; selPart=(mine&&mine.part)||lastPart; markParts(); const e=libEntry(); if(!e.vid||B1==null) return;
+$('libAdd').onclick=()=>{ const v=curVid(); selPart=curLk.startsWith(v+'|')?curLk.split('|')[1]:lastPart; markParts(); const e=libEntry(); if(!e.vid||B1==null) return;
   $('lsTitle').textContent=e.title||e.vid; $('lsVals').textContent=vals(e); $('lsShare').disabled=!LIB_API; $('libSheet').hidden=false; };
 const lsClose=()=>{ $('libSheet').hidden=true; };
 $('lsBg').onclick=lsClose; $('lsClose').onclick=lsClose;
-function libSaveLocal(e){ const L=libGet(); L[e.vid]={title:e.title,f:e.f,bpm:e.bpm,beats:e.beats,part:e.part,t:Date.now()}; libPut(L); lastPart=e.part; lsSet('drumPart',e.part); }
+function libSaveLocal(e){ const L=libGet(); curLk=lk(e.vid,e.part); L[curLk]={title:e.title,f:e.f,bpm:e.bpm,beats:e.beats,part:e.part,t:Date.now()}; libPut(L); lastPart=e.part; lsSet('drumPart',e.part); }
 $('lsSave').onclick=()=>{ libSaveLocal(libEntry()); lsClose(); renderLib(); toast('내 라이브러리에 저장했어요'); };
 $('lsShare').onclick=async()=>{ const e=libEntry(); libSaveLocal(e); $('lsShare').disabled=true;
   try{ await api('/entries',{method:'POST',body:e}); toast('공유했어요 · 모두의 라이브러리에 보여요'); }
   catch(err){ toast(String(err.message)==='limit'?'오늘은 더 공유할 수 없어요':'공유하지 못했어요 · 내 폰에는 저장됐어요'); }
   $('lsShare').disabled=false; lsClose(); await libSync(); };
 // 저장한 영상을 다시 맞추면(첫 박 미세 조정, BPM, 박자) 내 라이브러리에도 바로 반영
-setInterval(()=>{ if($('srcLib').style.display!=='none') updAdd(); const v=curVid(); if(!v||lm!=='bar'||B1==null) return; const L=libGet(), e=L[v]; if(!e) return;
+setInterval(()=>{ if($('srcLib').style.display!=='none') updAdd(); const v=curVid(); if(!v||lm!=='bar'||B1==null) return; const L=libGet(), e=curLk.startsWith(v+'|')&&L[curLk]; if(!e) return;
   const f=Math.round(B1*1000)/1000; if(e.f!==f||e.bpm!==bpm||e.beats!==beats){ Object.assign(e,{f,bpm,beats}); if(!e.title) e.title=ytTitle(); libPut(L); if($('srcLib').style.display!=='none') renderLib(); } },1000);
 // 관리자: ?admin=키 로 한 번 열면 이 폰에 기억 (주소에서는 바로 지움)
 (()=>{ const q=new URLSearchParams(location.search), k=q.get('admin'); if(k==null) return;
