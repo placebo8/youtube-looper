@@ -337,6 +337,7 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:
 .sec h2{font:400 30px/1 var(--disp);text-transform:uppercase}
 .sec p{font-size:12px;color:var(--mute);font-weight:600;text-align:right}
 .sec p b{color:var(--ink);font:400 20px/1 var(--disp)}
+.bpmNow{display:block;margin-top:4px;font-size:11px;font-weight:700;color:var(--mute)}
 .rowlbl{padding:12px 16px 6px;font-size:12px;font-weight:700}
 .seg-row{display:flex;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);overflow-x:auto}
 .seg-row button{flex:1 0 auto;min-width:56px;background:none;border:0;border-right:1px solid var(--rule);height:46px;padding:0 10px;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
@@ -376,7 +377,7 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:
 .count button:active{background:var(--ink);color:var(--paper)}
 </style>
 <section class="gapT">
-  <div class="sec" style="padding-bottom:18px"><h2>Tempo</h2><p>지금 속도 <b id="rateNow">1.00x</b></p></div>
+  <div class="sec" style="padding-bottom:18px"><h2>Tempo</h2><p>지금 속도 <b id="rateNow">1.00x</b><span class="bpmNow" id="bpmNow"></span></p></div>
   <div class="seg-row" id="speedStep"><button id="slower">− 0.05</button><button id="faster">+ 0.05</button></div>
   <div class="seg-row" id="speeds"></div>
   <button class="rampHead" id="rampBtn" role="switch" aria-checked="false"><span><b>점점 빠르게</b></span><span class="sw"><i></i><em id="rampSw">OFF</em></span></button>
@@ -626,7 +627,8 @@ function avail(){ return [0.6,0.7,0.8,0.9,1]; }
 function realRate(){ return (mode==='yt'&&ytReady&&yt.getPlaybackRate)?yt.getPlaybackRate():rate; }
 function setRate(r){ rate=Math.round(clampRate(r)*100)/100; P.rate(rate); updSpeedBtns(); setTimeout(()=>{ if(mode==='yt'&&ytReady) rate=realRate(); updSpeedBtns(); },200); }
 function buildSpeeds(){ const box=$('speeds'); box.innerHTML=''; avail().forEach(r=>{ const b=document.createElement('button'); b.textContent=r.toFixed(2)+'x'; b.dataset.r=r; b.onclick=()=>setRate(r); box.appendChild(b); }); updSpeedBtns(); }
-function updSpeedBtns(){ document.querySelectorAll('#speeds button').forEach(b=>b.classList.toggle('on',Math.abs(+b.dataset.r-rate)<0.001)); $('rateNow').textContent=rate.toFixed(2)+'x'; $('slower').disabled=rate<=MIN_RATE+0.001; $('faster').disabled=rate>=MAX_RATE-0.001; if(window.rampReady) updRamp(); }
+function updBpmNow(){ try{ $('bpmNow').textContent=Math.round(bpm*rate)+' BPM'; }catch(e){} }  // 곡 BPM × 속도
+function updSpeedBtns(){ document.querySelectorAll('#speeds button').forEach(b=>b.classList.toggle('on',Math.abs(+b.dataset.r-rate)<0.001)); $('rateNow').textContent=rate.toFixed(2)+'x'; updBpmNow(); $('slower').disabled=rate<=MIN_RATE+0.001; $('faster').disabled=rate>=MAX_RATE-0.001; if(window.rampReady) updRamp(); }
 $('slower').onclick=()=>setRate(rate-STEP);
 $('faster').onclick=()=>setRate(rate+STEP);
 buildSpeeds();
@@ -740,7 +742,7 @@ function setBpm(v){
   // 흐르던 클릭을 끊지 않고 새 템포로 이어 가기
   const n=SUBS[sub].length, so=60/bpm/n, sn=60/nb/n;
   if(clk.last!=null){ if(clk.mode==='free') clk.free0+=clk.last*(so-sn); else clk.last=Math.floor(clk.last*so/sn+1e-6); }
-  bpm=nb; $('bpm').textContent=Math.round(bpm); savePrefs(); syncB(); draw();
+  bpm=nb; $('bpm').textContent=Math.round(bpm); updBpmNow(); savePrefs(); syncB(); draw();
 }
 function fmtBpm(b){ return Number.isInteger(b)?String(b):b.toFixed(1); }
 // 숫자를 좌우로 밀어서 BPM 조절 (8px마다 1)
@@ -795,7 +797,7 @@ function buildDots(){
 }
 buildDots();
 function flashDot(k,ms){ setTimeout(()=>{ const d=$('dots').children[k]; if(!d) return; d.classList.add('hit'); setTimeout(()=>d.classList.remove('hit'),110); },ms); }
-$('bpm').textContent=Math.round(bpm); $('mVol').value=mVol;
+$('bpm').textContent=Math.round(bpm); $('mVol').value=mVol; updBpmNow();
 $('mVol').oninput=e=>{ mVol=+e.target.value; savePrefs(); };
 document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden'&&actx) aStale=true; });
 // ---- PLAY 버튼은 늘 실제 재생 상태를 따라감 (백그라운드·멀티태스킹으로 멈춰도 한 번에 다시 Play) ----
