@@ -668,12 +668,23 @@ function loadPrefs(){ try{ const o=JSON.parse(localStorage.getItem('drumMetro')|
 function savePrefs(){ try{ localStorage.setItem('drumMetro',JSON.stringify({bpm,beats,sub,accents,vol:mVol})); }catch(e){} }
 loadPrefs();
 
-function ensureAudio(){
+// iOS는 백그라운드에 다녀오거나 다른 영상이 소리를 가져가면 오디오 엔진을 멈춰 버리고,
+// 한 번 멈춘 엔진은 다시 켜도 소리가 안 나는 경우가 있어서, 누를 때 새 엔진으로 갈아 끼운다
+let aStale=false;
+function newAudio(){
+  if(actx){ try{ actx.close(); }catch(e){} }
+  const c=actx=new (window.AudioContext||window.webkitAudioContext)();
+  c.onstatechange=()=>{ if(actx===c&&(c.state==='interrupted'||c.state==='closed')) aStale=true; };
+  const buf=actx.createBuffer(1,1,22050), src=actx.createBufferSource(); src.buffer=buf; src.connect(actx.destination); src.start(0);
+  aStale=false; restartClock();
+}
+function ensureAudio(){   // 화면을 누른 순간에만 불러야 iOS가 소리를 허락해요
   try{ if(navigator.audioSession) navigator.audioSession.type='playback'; }catch(e){}
   try{
-    if(!actx){ actx=new (window.AudioContext||window.webkitAudioContext)();
-      const buf=actx.createBuffer(1,1,22050), src=actx.createBufferSource(); src.buffer=buf; src.connect(actx.destination); src.start(0); }
-    if(actx.state!=='running') actx.resume();
+    if(!actx||aStale||actx.state==='interrupted'||actx.state==='closed') newAudio();
+    const c=actx; c.resume&&c.resume().catch(()=>{});
+    const t0=c.currentTime;   // 시계가 실제로 가는지 확인, 안 가면 다음 터치 때 다시 만들기
+    setTimeout(()=>{ if(actx===c&&(c.state!=='running'||c.currentTime<=t0)) aStale=true; },400);
   }catch(e){}
 }
 function clickAt(when,kind){ // 2 강세, 1 일반, 3 쪼개기
@@ -695,7 +706,7 @@ function mediaPos(){
 }
 function metroTick(){
   if(!mOn||!actx){ clk.mode=null; return; }
-  if(actx.state!=='running') actx.resume();
+  const live=actx.state==='running'&&!aStale;   // 멈춘 엔진에 예약하면 다시 켤 때 한꺼번에 울려요
   const mode=waiting?'wait':(P.ready()&&P.playing()?'media':'free');
   if(mode==='wait'){ clk.mode='wait'; clk.last=null; return; }
   if(mode!==clk.mode){ clk.mode=mode; clk.last=null; anc.raw=null; if(mode==='free') clk.free0=actx.currentTime+0.08; }
@@ -715,8 +726,8 @@ function metroTick(){
     const bIdx=Math.floor(k/n), s=((k%n)+n)%n, bi=((bIdx%beats)+beats)%beats, acc=accents[bi]??1;
     if(delay>-0.04){
       const when=actx.currentTime+Math.max(0,delay);
-      if(s===0){ if(acc) clickAt(when,acc); flashDot(bi,Math.max(0,delay)*1000); }
-      else if(pat[s]&&acc) clickAt(when,3);
+      if(s===0){ if(acc&&live) clickAt(when,acc); flashDot(bi,Math.max(0,delay)*1000); }
+      else if(pat[s]&&acc&&live) clickAt(when,3);
     }
     clk.last=k; k++;
   }
@@ -785,7 +796,10 @@ buildDots();
 function flashDot(k,ms){ setTimeout(()=>{ const d=$('dots').children[k]; if(!d) return; d.classList.add('hit'); setTimeout(()=>d.classList.remove('hit'),110); },ms); }
 $('bpm').textContent=Math.round(bpm); $('mVol').value=mVol;
 $('mVol').oninput=e=>{ mVol=+e.target.value; savePrefs(); };
-document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'&&actx&&mOn) actx.resume(); });
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden'&&actx) aStale=true; });
+window.addEventListener('pagehide',()=>{ if(actx) aStale=true; });
+// 돌아온 뒤 화면 어디든 누르면 클릭 소리가 다시 살아나요
+['pointerdown','touchend','keydown'].forEach(ev=>document.addEventListener(ev,()=>{ if(mOn&&actx&&(aStale||actx.state!=='running')) ensureAudio(); },true));
 
 // ---- wake lock: 스위치를 켜 두면 화면이 안 꺼져요 (drumWake, 기본 켜짐) ----
 let wl=null, wantWake=true; try{ wantWake=localStorage.getItem('drumWake')!=='0'; }catch(e){}
@@ -968,6 +982,7 @@ setInterval(lockSum,400);
 
 function libLoad(y){
   if(P.ready()&&P.playing()) P.pause(); setM(false);   // 곡을 고르면 노래·클릭 모두 멈춤
+  if(actx) aStale=true;   // 새 영상이 소리를 가져가니 다음 Play 때 엔진을 새로 만듦
   const L=libGet(), k=lk(y.vid,y.part); if(L[k]){ L[k].t=Date.now(); libPut(L); } curLk=k;
   if(y.id&&!y.my) api('/entries/'+y.id+'/use',{method:'POST'}).catch(()=>{});
   if(curVid()!==y.vid){ startAt=y.f; $('url').value='https://youtu.be/'+y.vid; syncClr(); $('load').click(); }
