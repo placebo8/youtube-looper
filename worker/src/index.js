@@ -1,5 +1,5 @@
 // LOOP 공용 라이브러리 API (Cloudflare Worker + D1)
-// 규칙: 남의 항목은 못 고침 · 한 사람은 영상마다 버전 하나 · 신고 3번이면 숨김 · 관리자는 숨기기/삭제/★
+// 규칙: 남의 항목은 못 고침 · 한 사람은 영상·태그마다 버전 하나 (G1·G2는 따로) · 신고 3번이면 숨김 · 관리자는 숨기기/삭제/★
 // 사람 구분은 로그인 없이 기기 키(X-Key, 앱이 처음 열릴 때 만든 랜덤 값)의 해시로 해요.
 const PARTS = ['G1', 'G2', 'DR', 'BA', 'KEY', 'BAND'];   // 세션: 기타1·기타2·드럼·베이스·키보드·밴드(보컬/합주)
 const DAY_LIMIT = 30, IP_DAY_LIMIT = 60, HIDE_AT = 3;
@@ -42,7 +42,7 @@ export default {
       if (p === '/admin' && req.method === 'GET') return json(h, { admin }, admin ? 200 : 403);
 
       if (p === '/entries' && req.method === 'GET') {
-        const { results } = await env.DB.prepare('SELECT * FROM entries' + (admin ? '' : ' WHERE hidden=0 OR owner=?') + ' ORDER BY vid, pinned DESC, uses DESC, id').bind(...(admin ? [] : [me])).all();
+        const { results } = await env.DB.prepare('SELECT * FROM entries' + (admin ? '' : ' WHERE hidden=0 OR owner=?') + ' ORDER BY vid, part, pinned DESC, uses DESC, id').bind(...(admin ? [] : [me])).all();
         return json(h, { entries: results.map(e => row(e, me, admin)) });
       }
       // 쓰기는 허용된 사이트에서만
@@ -55,7 +55,7 @@ export default {
         if (!admin && (!(await quota(env, 'k:' + me, DAY_LIMIT)) || !(await quota(env, 'ip:' + ip, IP_DAY_LIMIT)))) return json(h, { error: 'limit' }, 429);
         const now = Date.now();
         const e = await env.DB.prepare(`INSERT INTO entries(vid,title,f,bpm,beats,part,owner,created,updated) VALUES(?,?,?,?,?,?,?,?,?)
-          ON CONFLICT(vid,owner) DO UPDATE SET title=excluded.title,f=excluded.f,bpm=excluded.bpm,beats=excluded.beats,part=excluded.part,updated=excluded.updated RETURNING *`)
+          ON CONFLICT(vid,owner,part) DO UPDATE SET title=excluded.title,f=excluded.f,bpm=excluded.bpm,beats=excluded.beats,updated=excluded.updated RETURNING *`)
           .bind(b.vid, b.title, b.f, b.bpm, b.beats, b.part, me, now, now).first();
         return json(h, { entry: row(e, me, admin) });
       }
@@ -82,10 +82,11 @@ export default {
         if (!own && !admin) return json(h, { error: 'forbidden' }, 403);
         const n = { ...e };
         if ('f' in b || 'bpm' in b || 'beats' in b || 'title' in b || 'part' in b) { const c = clean({ ...e, ...b, vid: e.vid }); if (typeof c === 'string') return json(h, { error: 'bad ' + c }, 400); Object.assign(n, c); }
+        if (n.part !== e.part && await env.DB.prepare('SELECT 1 FROM entries WHERE vid=? AND owner=? AND part=?').bind(e.vid, e.owner, n.part).first()) return json(h, { error: 'exists' }, 409);
         if ('pinned' in b) { n.pinned = b.pinned ? 1 : 0; if (n.pinned) n.hidden = 0; }
         if ('hidden' in b) n.hidden = b.hidden ? 1 : 0;
         const stmts = [];
-        if (n.pinned && !e.pinned) stmts.push(env.DB.prepare('UPDATE entries SET pinned=0 WHERE vid=?').bind(e.vid)); // ★는 영상마다 하나
+        if (n.pinned && (!e.pinned || n.part !== e.part)) stmts.push(env.DB.prepare('UPDATE entries SET pinned=0 WHERE vid=? AND part=? AND id<>?').bind(e.vid, n.part, id)); // ★는 영상·태그마다 하나
         stmts.push(env.DB.prepare('UPDATE entries SET title=?,f=?,bpm=?,beats=?,part=?,pinned=?,hidden=?,reports=CASE WHEN ?=0 THEN 0 ELSE reports END,updated=? WHERE id=?')
           .bind(n.title, n.f, n.bpm, n.beats, n.part || 'BAND', n.pinned, n.hidden, n.hidden, Date.now(), id));
         await env.DB.batch(stmts);

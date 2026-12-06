@@ -14,7 +14,7 @@ CREATE TABLE IF NOT EXISTS entries(
   pinned INTEGER NOT NULL DEFAULT 0,
   created INTEGER NOT NULL,
   updated INTEGER NOT NULL,
-  UNIQUE(vid, owner)             -- 한 사람은 영상마다 버전 하나 (다시 올리면 고쳐짐)
+  UNIQUE(vid, owner, part)       -- 한 사람은 영상·태그마다 버전 하나 (같은 태그로 다시 올리면 고쳐짐)
 );
 CREATE INDEX IF NOT EXISTS entries_vid ON entries(vid);
 CREATE TABLE IF NOT EXISTS reports(entry_id INTEGER NOT NULL, owner TEXT NOT NULL, PRIMARY KEY(entry_id, owner));
