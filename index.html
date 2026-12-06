@@ -891,7 +891,7 @@ function libClean(v,e){ if(!/^[\w-]{11}$/.test(v)||!e) return null; const f=+e.f
   if(!(f>=0&&b>=30&&b<=260&&bt>=1&&bt<=8)) return null; return {title:String(e.title||'').slice(0,120),f,bpm:b,beats:bt,part:PARTS.includes(e.part)?e.part:'BAND',t:+e.t||Date.now()}; }
 const devKey=(()=>{ try{ let k=localStorage.getItem('drumKey'); if(!k){ k=Array.from(crypto.getRandomValues(new Uint8Array(18)),x=>x.toString(16).padStart(2,'0')).join(''); localStorage.setItem('drumKey',k); } return k; }catch(e){ return ''; } })();
 let adminKey=''; try{ adminKey=localStorage.getItem('drumAdmin')||''; }catch(e){}
-let shared=[], libOpen=null, curLk='';   // curLk = 지금 맞추고 있는 내 라이브러리 항목 (영상ID|태그)
+let shared=[], libOpen=null, curLk='', libLeft='';   // curLk = 지금 맞추고 있는 내 라이브러리 항목 (영상ID|태그)
 // 세션 배지: 기타1·기타2·드럼·베이스·키보드·밴드(보컬/합주)
 const PARTS=['G1','G2','DR','BA','KEY','BAND'];
 const lsGet=(k,d)=>{ try{ return localStorage.getItem(k)||d; }catch(e){ return d; } }, lsSet=(k,v)=>{ try{ localStorage.setItem(k,v); }catch(e){} };
@@ -978,7 +978,12 @@ function libLoad(y){
 }
 // 저장 시트: SAVE = 내 폰에만, SHARE = 공용 라이브러리에도
 function libEntry(){ return {vid:curVid(),title:ytTitle(),f:Math.round(B1*1000)/1000,bpm,beats,part:selPart}; }
-$('libAdd').onclick=()=>{ const v=curVid(); selPart=curLk.startsWith(v+'|')?curLk.split('|')[1]:lastPart; markParts(); const e=libEntry(); if(!e.vid||B1==null) return;
+$('libAdd').onclick=()=>{ const v=curVid(), L=libGet();
+  // 지금 맞추던 항목의 태그 · 첫 박을 다른 연주로 옮겼으면 G1↔G2 중 아직 없는 쪽부터
+  const base=[curLk,libLeft].find(k=>k.startsWith(v+'|'));
+  selPart=base?base.split('|')[1]:lastPart;
+  if(!curLk.startsWith(v+'|')&&L[lk(v,selPart)]&&(selPart==='G1'||selPart==='G2')){ const o=selPart==='G1'?'G2':'G1'; if(!L[lk(v,o)]) selPart=o; }
+  markParts(); const e=libEntry(); if(!e.vid||B1==null) return;
   $('lsTitle').textContent=e.title||e.vid; $('lsVals').textContent=vals(e); $('lsShare').disabled=!LIB_API; $('libSheet').hidden=false; };
 const lsClose=()=>{ $('libSheet').hidden=true; };
 $('lsBg').onclick=lsClose; $('lsClose').onclick=lsClose;
@@ -989,8 +994,10 @@ $('lsShare').onclick=async()=>{ const e=libEntry(); libSaveLocal(e); $('lsShare'
   catch(err){ toast(String(err.message)==='limit'?'오늘은 더 공유할 수 없어요':'공유하지 못했어요 · 내 폰에는 저장됐어요'); }
   $('lsShare').disabled=false; lsClose(); await libSync(); };
 // 저장한 영상을 다시 맞추면(첫 박 미세 조정, BPM, 박자) 내 라이브러리에도 바로 반영
+// 첫 박을 한 마디 넘게 옮기면(예: G1 → G2 시작점) 다른 연주로 보고 그 항목은 건드리지 않아요. 새 위치는 SAVE에서 태그를 골라 저장.
 setInterval(()=>{ if($('srcLib').style.display!=='none') updAdd(); const v=curVid(); if(!v||lm!=='bar'||B1==null) return; const L=libGet(), e=curLk.startsWith(v+'|')&&L[curLk]; if(!e) return;
-  const f=Math.round(B1*1000)/1000; if(e.f!==f||e.bpm!==bpm||e.beats!==beats){ Object.assign(e,{f,bpm,beats}); if(!e.title) e.title=ytTitle(); libPut(L); if($('srcLib').style.display!=='none') renderLib(); } },1000);
+  const f=Math.round(B1*1000)/1000; if(Math.abs(f-e.f)>e.beats*60/e.bpm+0.01){ libLeft=curLk; curLk=''; return; }
+  if(e.f!==f||e.bpm!==bpm||e.beats!==beats){ Object.assign(e,{f,bpm,beats}); if(!e.title) e.title=ytTitle(); libPut(L); if($('srcLib').style.display!=='none') renderLib(); } },1000);
 // 관리자: ?admin=키 로 한 번 열면 이 폰에 기억 (주소에서는 바로 지움)
 (()=>{ const q=new URLSearchParams(location.search), k=q.get('admin'); if(k==null) return;
   q.delete('admin'); history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:''));
