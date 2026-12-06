@@ -337,7 +337,10 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:
 .sec h2{font:400 30px/1 var(--disp);text-transform:uppercase}
 .sec p{font-size:12px;color:var(--mute);font-weight:600;text-align:right}
 .sec p b{color:var(--ink);font:400 20px/1 var(--disp)}
-.bpmNow{display:block;margin-top:4px;font-size:11px;font-weight:700;color:var(--mute)}
+.tempoSec{align-items:flex-end}
+.tempoSec p{line-height:17px;position:relative;top:-2.3px}
+.tempoSec p b{font-size:17px}
+.bpmNow{display:block;font-size:10px;line-height:8px;margin-bottom:1px;position:relative;top:2.7px;font-weight:700;color:var(--mute)}
 .rowlbl{padding:12px 16px 6px;font-size:12px;font-weight:700}
 .seg-row{display:flex;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);overflow-x:auto}
 .seg-row button{flex:1 0 auto;min-width:56px;background:none;border:0;border-right:1px solid var(--rule);height:46px;padding:0 10px;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
@@ -377,7 +380,7 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:
 .count button:active{background:var(--ink);color:var(--paper)}
 </style>
 <section class="gapT">
-  <div class="sec" style="padding-bottom:18px"><h2>Tempo</h2><p>지금 속도 <b id="rateNow">1.00x</b><span class="bpmNow" id="bpmNow"></span></p></div>
+  <div class="sec tempoSec" style="padding-bottom:18px"><h2>Tempo</h2><p><span class="bpmNow" id="bpmNow"></span>지금 속도 <b id="rateNow">1.00x</b></p></div>
   <div class="seg-row" id="speedStep"><button id="slower">− 0.05</button><button id="faster">+ 0.05</button></div>
   <div class="seg-row" id="speeds"></div>
   <button class="rampHead" id="rampBtn" role="switch" aria-checked="false"><span><b>점점 빠르게</b></span><span class="sw"><i></i><em id="rampSw">OFF</em></span></button>
