@@ -824,8 +824,29 @@ function jumpToA(){
   lastJump=performance.now();
   count++; $('count').textContent=count;
   if(ramp&&count%rampEvery===0&&rate<rampTo-0.001) setRate(nextRate());
+  const tb=DBG?P.t():0;
   P.seek(A);
+  if(DBG) dbgStart(tb);
 }
+// ?debug=1: 루프 점프 때 영상이 실제로 다시 재생되기까지 걸린 시간을 맨 아래 한 줄로 보여 준다
+const DBG=new URLSearchParams(location.search).get('debug')==='1';
+let dbgJ=null, dbgList=[];
+function dbgStart(tb){
+  if(dbgJ) clearInterval(dbgJ.iv);
+  const t0=performance.now(), a=A, b=B, r=realRate()||1;
+  dbgJ={iv:setInterval(()=>{
+    const now=performance.now(), raw=P.t();
+    if(now-t0>4000){ clearInterval(dbgJ.iv); dbgJ=null; dbgShow('점프 후 4초 넘게 재생 안 됨'); return; }
+    if(!P.playing()||!(raw>a+0.005&&raw<Math.min(b,a+1.5))) return;
+    clearInterval(dbgJ.iv); dbgJ=null;
+    const resume=now-(raw-a)/r*1000, lat=Math.max(0,Math.round(resume-t0)), late=Math.round((tb-b)/r*1000);
+    dbgList.push(lat); const avg=Math.round(dbgList.reduce((x,y)=>x+y,0)/dbgList.length), mx=Math.max(...dbgList), mn=Math.min(...dbgList);
+    dbgShow('점프 지연 '+lat+'ms · 평균 '+avg+' · 최소 '+mn+' · 최대 '+mx+' ('+dbgList.length+'회) · B 넘김 '+late+'ms · '+mode);
+    console.log('[loop-debug]',{lat,late,avg,mn,mx,n:dbgList.length,mode});
+  },4)};
+}
+function dbgShow(txt){ let el=$('dbgLine'); if(!el){ el=document.createElement('div'); el.id='dbgLine'; el.style.cssText='font:12px/1.4 ui-monospace,Menlo,monospace;padding:10px 16px calc(14px + env(safe-area-inset-bottom));color:var(--ink);opacity:.75;text-align:center'; document.body.appendChild(el); } el.textContent=txt; }
+if(DBG) addEventListener('DOMContentLoaded',()=>dbgShow('점프 지연: 루프를 돌리면 여기 숫자가 나와요'));
 setInterval(()=>{
   if(!P.ready()) return;
   if(!P.playing()){ anc.raw=null; cancelJump(); draw(P.t()); return; }   // 멈춰 있을 땐 추정 시계를 버린다
