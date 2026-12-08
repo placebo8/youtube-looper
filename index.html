@@ -501,12 +501,13 @@ function playUI(p){ uiP=!!p; if(typeof linkM==='function') linkM(p); $('playTxt'
 const $=id=>document.getElementById(id);
 let locked=false, folded=false;   // 구간 잠금
 let mode='yt', yt=null, ytReady=false, vid=null, A=0, B=null, looping=false, gap=0, waiting=false, count=0, curKey='';
+let seeking=null;   // 걸어 둔 seek {to,from,at}: 끝날 때까지 루프 점프를 다시 걸지 않음
 
 // ---- player abstraction ----
 const P={
   t(){ if(mode==='yt') return yt&&yt.getCurrentTime?yt.getCurrentTime():0; return vid?vid.currentTime:0; },
   d(){ if(mode==='yt') return yt&&yt.getDuration?yt.getDuration():0; return vid&&isFinite(vid.duration)?vid.duration:0; },
-  seek(s){ anc.raw=null; cancelJump(); if(mode==='yt') yt&&yt.seekTo(s,true); else if(vid) vid.currentTime=s; },
+  seek(s){ anc.raw=null; cancelJump(); seeking={to:s,from:P.t(),at:performance.now()}; if(mode==='yt') yt&&yt.seekTo(s,true); else if(vid) vid.currentTime=s; },
   play(){ if(mode==='yt') yt&&yt.playVideo(); else vid&&vid.play().catch(()=>{}); },
   pause(){ if(mode==='yt') yt&&yt.pauseVideo(); else vid&&vid.pause(); },
   playing(){ if(mode==='yt') return yt&&yt.getPlayerState&&yt.getPlayerState()===1; return vid&&!vid.paused; },
@@ -860,7 +861,15 @@ document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==
 let pre=false, jumpTimer=null, lastJump=0;
 const LOOP_MS=40;
 function cancelJump(){ if(jumpTimer){ clearTimeout(jumpTimer); jumpTimer=null; } }
-function canJump(){ return looping&&B!=null&&!waiting&&!pre&&P.ready()&&P.playing()&&performance.now()-lastJump>200; }
+// 점프(seek)가 실제로 끝났는지: 플레이어가 새 위치를 알려 줄 때까지는 다시 점프하지 않는다.
+// 느린 배속·아이폰에서는 seek이 200ms 넘게 걸리고 그동안 옛 위치(B 너머)를 알려 줘서, 예전엔 점프를 계속 다시 걸다가 B를 지나쳐 버렸다.
+function seekDone(){
+  if(!seeking) return true;
+  const t=P.t(), d=Math.abs(t-seeking.to);
+  if(d<Math.min(0.5,Math.max(0.05,Math.abs(seeking.from-seeking.to)/2))||performance.now()-seeking.at>2000){ seeking=null; anc.raw=null; return true; }
+  return false;
+}
+function canJump(){ return looping&&B!=null&&!waiting&&!pre&&P.ready()&&P.playing()&&performance.now()-lastJump>200&&seekDone(); }
 function jumpToA(){
   cancelJump(); if(!canJump()) return;
   lastJump=performance.now();
