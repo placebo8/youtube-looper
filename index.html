@@ -469,9 +469,9 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:
 </section>
 
 <style>
-.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;font-size:13px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center;z-index:9}
+.toast{width:max-content;border:2px solid var(--paper);position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;font-size:13px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center;z-index:9}
 .toast.on{opacity:1}
-.toast.act{display:flex;align-items:center;gap:4px;padding:0 0 0 16px;width:max-content}
+.toast.act{display:flex;align-items:center;gap:4px;padding:0 0 0 16px}
 .toast.act.on{pointer-events:auto}
 .toast button{background:none;border:0;min-height:48px;padding:0 16px;color:var(--sig);font-weight:800}
 .foot{padding:16px 16px 28px;font-size:12px;color:var(--mute);line-height:1.6}
