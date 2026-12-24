@@ -246,7 +246,6 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:
 .lockbar.on{background:var(--sig)}
 .lockbar.on .lsw{color:var(--ink)}
 .lockbar.on .lsw i::after{transform:translateX(14px)}
-#secBody.locked{pointer-events:none}
 #secBody.locked .util button,#secBody.locked .mark button,#secBody.locked .nudge button,#secBody.locked .modes button,#secBody.locked .bslide{opacity:.45}
 #secBody.locked.fold{display:none}
 .seg.bars{background-image:linear-gradient(to right,rgba(17,17,17,.55) 1px,transparent 1px);background-repeat:repeat-x;background-position:1px 0}
@@ -472,6 +471,9 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:
 <style>
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;font-size:13px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center;z-index:9}
 .toast.on{opacity:1}
+.toast.act{display:flex;align-items:center;gap:4px;padding:0 0 0 16px;width:max-content}
+.toast.act.on{pointer-events:auto}
+.toast button{background:none;border:0;min-height:48px;padding:0 16px;color:var(--sig);font-weight:800}
 .foot{padding:16px 16px 28px;font-size:12px;color:var(--mute);line-height:1.6}
 </style>
 <p class="foot">PC 단축키 · Space 재생/정지 · A, B 지점 찍기 · L 반복 · ← → 1초 이동 · [ ] 이전/다음 마디(BPM 마디 모드)</p>
@@ -499,7 +501,7 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:
 let uiP=false;   // 버튼이 지금 보여 주는 상태
 function playUI(p){ uiP=!!p; if(typeof linkM==='function') linkM(p); $('playTxt').textContent=p?'Pause':'Play'; $('playIco').innerHTML=p?'<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>':'<path d="M6 4l15 8-15 8z"/>'; }
 const $=id=>document.getElementById(id);
-let locked=false, folded=false;   // 구간 잠금
+let locked=false, folded=false, libDirty=false;   // 구간 잠금 · 저장값과 달라졌는지
 let mode='yt', yt=null, ytReady=false, vid=null, A=0, B=null, looping=false, gap=0, waiting=false, count=0, curKey='';
 
 // ---- player abstraction ----
@@ -627,11 +629,16 @@ document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{
   draw();
 });
 $('toA').onclick=()=>P.seek(A);
-$('clear').onclick=resetAB;
+$('clear').onclick=()=>{
+  if(A===0&&B1==null&&(lm==='bar'||B==null)) return;   // 지울 구간이 없음
+  const o={A,B,B1,looping,count,curKey,lm}; resetAB();
+  toast('구간을 지웠어요',()=>{ if(curKey!==o.curKey) return; if(lm!==o.lm) setLm(o.lm);
+    A=o.A; B=o.B; B1=o.B1; syncB(); setLoop(o.looping); count=o.count; $('count').textContent=count; draw(); });
+};
 // 반복은 기본 OFF. 구간이 완성되는 순간(BPM 마디: A 찍기, A-B: B 찍기, 저장 구간·공유 링크 불러오기) 자동으로 ON, 구간 지우기면 OFF
 function setLoop(on){ looping=on; $('loop').classList.toggle('on',on); $('loop').setAttribute('aria-pressed',on); $('loop').innerHTML=on?'반복<br>ON':'반복<br>OFF'; }
 $('loop').onclick=()=>setLoop(!looping);
-$('play').onclick=()=>{ if(mOn||mLink) ensureAudio(); if(!P.ready())return; if(P.playing()) P.pause(); else { if(B!=null&&(P.t()>=B||P.t()<A-0.5)) P.seek(A); P.play(); } };
+$('play').onclick=()=>{ if(mOn||mLink) ensureAudio(); if(!P.ready())return; if(P.playing()) P.pause(); else { if(looping&&B!=null&&(P.t()>=B||P.t()<A-0.5)) P.seek(A); P.play(); } };
 $('resetCount').onclick=()=>{count=0;$('count').textContent=0;};
 
 // ---- speed / gap ----
@@ -936,10 +943,12 @@ function draw(t){
 })();
 
 // 구간 저장(drumLoops)은 마디 고르기·라이브러리로 대신해서 뺐어요. 예전 데이터는 폰에 그대로 남아 있어요.
-function setKey(k){ curKey=k; }
+function setKey(k){ curKey=k; libDirty=false; }
 
 // ---- toast / 공유 링크 열기 ----
-function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(toast.h); toast.h=setTimeout(()=>t.classList.remove('on'),2200); }
+function toast(msg,undo){ const t=$('toast'), hide=()=>{ t.classList.remove('on'); t.querySelector('button')?.remove(); }; t.textContent=msg; t.classList.toggle('act',!!undo);
+  if(undo){ const b=document.createElement('button'); b.textContent='되돌리기'; b.onclick=()=>{ clearTimeout(toast.h); hide(); undo(); }; t.appendChild(b); }
+  t.classList.add('on'); clearTimeout(toast.h); toast.h=setTimeout(hide,undo?6000:2200); }
 const num=x=>String(Math.round(x*100)/100);
 function parseT(v){ if(v==null||v==='') return null; const m=String(v).match(/^(?:(\d+):)?(\d+(?:\.\d+)?)$/); if(!m) return null; return (m[1]?+m[1]*60:0)+ +m[2]; }
 // ?v=영상&a=시작&b=끝&r=속도&bpm=템포 로 열면 그 구간을 바로 불러온다
@@ -951,7 +960,8 @@ function parseT(v){ if(v==null||v==='') return null; const m=String(v).match(/^(
   A=a; B=b; if(avail().includes(r)) setRate(r);
   const bs=+q.get('bars'), bt=+q.get('bt');
   if(q.get('m')==='bar'&&bs>=1&&bs<=64){ bars=Math.round(bs); if(bt>=1&&bt<=8&&bt!==beats) $('beatsRow').querySelector('[data-b="'+Math.round(bt)+'"]')?.click(); }
-  if(bp>=30&&bp<=260) setBpm(bp); if(q.get('m')==='bar'){ const f=parseT(q.get('f')); B1=f!=null?f:a; } setLm(q.get('m')==='bar'?'bar':q.get('b')?'ab':lm); if(B!=null) setLoop(true);
+  if(bp>=30&&bp<=260) setBpm(bp); if(q.get('m')==='bar'){ const f=parseT(q.get('f')); B1=f!=null?f:a; } setLm(q.get('m')==='bar'?'bar':q.get('b')?'ab':lm); if(lm==='ab') B=b;   // setBpm이 바꾼 끝 지점을 링크 값으로
+  if(B!=null) setLoop(true); draw();
   history.replaceState(null,'',location.pathname);
   toast('공유받은 구간을 불러왔어요 · Play를 누르세요');
 })();
@@ -968,7 +978,7 @@ function libClean(v,e){ if(!/^[\w-]{11}$/.test(v)||!e) return null; const f=+e.f
   if(!(f>=0&&b>=30&&b<=260&&bt>=1&&bt<=8)) return null; return {title:String(e.title||'').slice(0,120),f,bpm:b,beats:bt,part:PARTS.includes(e.part)?e.part:'BAND',t:+e.t||Date.now()}; }
 const devKey=(()=>{ try{ let k=localStorage.getItem('drumKey'); if(!k){ k=Array.from(crypto.getRandomValues(new Uint8Array(18)),x=>x.toString(16).padStart(2,'0')).join(''); localStorage.setItem('drumKey',k); } return k; }catch(e){ return ''; } })();
 let adminKey=''; try{ adminKey=localStorage.getItem('drumAdmin')||''; }catch(e){}
-let shared=[], libOpen=null, curLk='', libLeft='';   // curLk = 지금 맞추고 있는 내 라이브러리 항목 (영상ID|태그)
+let shared=[], libErr=false, libOpen=null, curLk='', libLeft='';   // curLk = 지금 맞추고 있는 내 라이브러리 항목 (영상ID|태그)
 // 세션 배지: 기타1·기타2·드럼·베이스·키보드·밴드(보컬/합주)
 const PARTS=['G1','G2','DR','BA','KEY','BAND'];
 const lsGet=(k,d)=>{ try{ return localStorage.getItem(k)||d; }catch(e){ return d; } }, lsSet=(k,v)=>{ try{ localStorage.setItem(k,v); }catch(e){} };
@@ -983,7 +993,7 @@ async function api(path,opt={}){
   const r=await fetch(LIB_API+path,{...opt,headers:h}); const j=await r.json().catch(()=>({}));
   if(!r.ok) throw new Error(j.error||r.status); return j;
 }
-async function libSync(){ try{ shared=(await api('/entries')).entries||[]; }catch(e){ shared=[]; } renderLib(); }
+async function libSync(){ try{ shared=(await api('/entries')).entries||[]; libErr=false; }catch(e){ libErr=!!LIB_API; } renderLib(); }   // 실패하면 이전 목록 유지
 const curVid=()=>mode==='yt'&&curKey.startsWith('yt:')?curKey.slice(3):'';
 const ytTitle=()=>{ try{ return (yt&&yt.getVideoData&&yt.getVideoData().title)||''; }catch(e){ return ''; } };
 const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -1002,11 +1012,11 @@ function libGroups(){
   gs.forEach(x=>{ x.vers.sort((a,b)=>rank(b)-rank(a)||(b.uses||0)-(a.uses||0)); x.top=x.vers[0]; vt[x.vid]=Math.max(vt[x.vid]||0,x.t); });
   return gs.sort((a,b)=>(vt[b.vid]||0)-(vt[a.vid]||0)||(a.title||'').localeCompare(b.title||'')||a.vid.localeCompare(b.vid)||PARTS.indexOf(a.part)-PARTS.indexOf(b.part));
 }
-function updAdd(){ const v=curVid(), can=!!v&&lm==='bar'&&B1!=null, t=!v?'영상을 불러오면 저장할 수 있어요':!can?'BPM 마디에서 A를 1마디에 찍어 주세요':(ytTitle()||v);
+function updAdd(){ const v=curVid(), can=!!v&&lm==='bar'&&B1!=null, t=!v?'영상을 불러오면 저장할 수 있어요':!can?'BPM 마디에서 A를 1마디에 찍어 주세요':libDirty?'저장한 값과 달라요 · 눌러서 저장':(ytTitle()||v);
   $('libAdd').disabled=!can; if($('libAddTxt').textContent!==t) $('libAddTxt').textContent=t; }
 function renderLib(){
   const ul=$('libList'); const gs=libGroups(), cv=curVid(); updAdd(); markParts();
-  if(!gs.length){ ul.innerHTML='<li><p class="libempty">'+(partFilter==='ALL'?'아직 저장한 영상이 없어요':partFilter+' 영상이 없어요')+'</p></li>'; return; }
+  if(!gs.length){ ul.innerHTML='<li><p class="libempty">'+(libErr?'공유 목록을 불러오지 못했어요 · 연결을 확인해 주세요':partFilter==='ALL'?'아직 저장한 영상이 없어요':partFilter+' 영상이 없어요')+'</p></li>'; return; }
   ul.innerHTML=gs.map(x=>{ const top=x.top, n=x.vers.length;
     const tag=(top.my?'<i>MY</i> · ':'')+(top.pinned?'<i>★</i> · ':'');
     return '<li data-v="'+esc(x.k)+'"'+((curLk?x.k===curLk:x.vid===cv)?' class="cur"':'')+'><div class="row"><button data-go><span class="t">'+pbadge(x.part)+esc(x.title||x.vid)+'</span><span class="s">'+tag+esc(vals(top))+'</span></button>'
@@ -1026,9 +1036,16 @@ $('libList').onclick=async e=>{
     if(b.dataset.pin!=null){ await api('/entries/'+y.id,{method:'PATCH',body:{pinned:!y.pinned}}); toast(y.pinned?'★ 뺐어요':'이 버전을 대표로 정했어요'); }
     if(b.dataset.rep!=null){ await api('/entries/'+y.id+'/report',{method:'POST'}); toast('신고했어요'); }
     if(b.dataset.del!=null){
-      if(y.my){ const L=libGet(); delete L[y.key]; libPut(L); if(y.id) await api('/entries/'+y.id,{method:'DELETE'}).catch(()=>{}); }
-      else await api('/entries/'+y.id,{method:'DELETE'});
-      toast('지웠어요'); }
+      // 공유한 항목은 되돌릴 수 없어서 먼저 물어보고, 서버에서 지워진 뒤에만 내 폰에서도 지워요
+      if(y.id){
+        if(!confirm(y.my?'공유 라이브러리에서도 함께 지워져요. 지울까요?':'공유 라이브러리에서 지울까요?')) return;
+        try{ await api('/entries/'+y.id,{method:'DELETE'}); }catch(err){ if(err.message!=='not found'){ toast('지우지 못했어요 · 연결을 확인하고 다시 해 주세요'); return; } }
+        shared=shared.filter(e=>e.id!==y.id);
+      }
+      if(y.my){ const L=libGet(), old=L[y.key]; delete L[y.key]; libPut(L);
+        if(y.id) toast('지웠어요');
+        else toast(libErr?'내 폰에서만 지웠어요':'지웠어요',()=>{ const L=libGet(); if(!L[y.key]){ L[y.key]=old; libPut(L); } renderLib(); }); }
+      else toast('지웠어요'); }
   }catch(err){ toast('서버에 연결하지 못했어요'); }
   if(LIB_API) await libSync(); else renderLib();
 };
@@ -1036,8 +1053,9 @@ $('libList').onclick=async e=>{
 function setLock(on){ locked=on; folded=on; showLock(); }
 function showLock(){ $('lockBar').classList.toggle('on',locked); $('lockBar').classList.toggle('fold',locked&&folded);
   $('lockBtn').setAttribute('aria-checked',locked); $('lockFold').setAttribute('aria-expanded',!(locked&&folded));
-  $('secBody').classList.toggle('locked',locked); $('secBody').classList.toggle('fold',locked&&folded); lockSum(); }
-function lockSum(){ const t=lm==='bar'?'BPM 마디 · '+beats+'/4\nA '+fmt2(A)+' · '+fmtBpm(bpm)+' BPM':'A-B 직접\n'+fmt(A)+' → '+(B!=null?fmt(B):'—');
+  $('secBody').classList.toggle('locked',locked); $('secBody').inert=locked; $('secBody').classList.toggle('fold',locked&&folded); lockSum(); }
+function lockSum(){ let t=lm==='bar'?'BPM 마디 · '+beats+'/4\nA '+fmt2(A)+' · '+fmtBpm(bpm)+' BPM':'A-B 직접\n'+fmt(A)+' → '+(B!=null?fmt(B):'—');
+  if(libDirty) t+=' · 저장값과 다름';
   const el=$('lockSum'); if(el.textContent!==t) el.textContent=t; }
 $('lockBtn').onclick=()=>setLock(!locked);
 $('lockFold').onclick=()=>{ if(!locked) return; folded=!folded; showLock(); };
@@ -1046,11 +1064,12 @@ setInterval(lockSum,400);
 function libLoad(y){
   if(P.ready()&&P.playing()) P.pause(); playUI(false); setM(false);   // 곡을 고르면 노래·클릭 모두 멈추고 버튼도 Play로
   if(actx) aStale=true;   // 새 영상이 소리를 가져가니 다음 Play 때 엔진을 새로 만듦
-  const L=libGet(), k=lk(y.vid,y.part); if(L[k]){ L[k].t=Date.now(); libPut(L); } curLk=k;
+  libDirty=false; const L=libGet(), k=lk(y.vid,y.part); if(L[k]){ L[k].t=Date.now(); libPut(L); } curLk=k;
   if(y.id&&!y.my) api('/entries/'+y.id+'/use',{method:'POST'}).catch(()=>{});
   if(curVid()!==y.vid){ startAt=y.f; $('url').value='https://youtu.be/'+y.vid; syncClr(); $('load').click(); }
   if(y.beats!==beats) $('beatsRow').querySelector('[data-b="'+y.beats+'"]')?.click();
   setBpm(y.bpm); B1=y.f; A=y.f; setLm('bar'); syncB(); setLoop(true); count=0; $('count').textContent=0; if(P.ready()) P.seek(A); draw();
+  libDirty=!!L[k]&&libDiff(L[k]);   // 남의 버전을 열어도 내 저장값은 덮어쓰지 않아요
   libOpen=null; renderLib(); setLock(true); toast('1마디부터 준비됐어요 · Play를 누르세요');
 }
 // 저장 시트: SAVE = 내 폰에만, SHARE = 공용 라이브러리에도
@@ -1064,17 +1083,21 @@ $('libAdd').onclick=()=>{ const v=curVid(), L=libGet();
   $('lsTitle').textContent=e.title||e.vid; $('lsVals').textContent=vals(e); $('lsShare').disabled=!LIB_API; $('libSheet').hidden=false; };
 const lsClose=()=>{ $('libSheet').hidden=true; };
 $('lsBg').onclick=lsClose; $('lsClose').onclick=lsClose;
-function libSaveLocal(e){ const L=libGet(); curLk=lk(e.vid,e.part); L[curLk]={title:e.title,f:e.f,bpm:e.bpm,beats:e.beats,part:e.part,t:Date.now()}; libPut(L); lastPart=e.part; lsSet('drumPart',e.part); }
+function libSaveLocal(e){ libDirty=false; const L=libGet(); curLk=lk(e.vid,e.part); L[curLk]={title:e.title,f:e.f,bpm:e.bpm,beats:e.beats,part:e.part,t:Date.now()}; libPut(L); lastPart=e.part; lsSet('drumPart',e.part); }
 $('lsSave').onclick=()=>{ libSaveLocal(libEntry()); lsClose(); renderLib(); toast('내 라이브러리에 저장했어요'); };
 $('lsShare').onclick=async()=>{ const e=libEntry(); libSaveLocal(e); $('lsShare').disabled=true;
   try{ await api('/entries',{method:'POST',body:e}); toast('공유했어요 · 모두의 라이브러리에 보여요'); }
   catch(err){ toast(String(err.message)==='limit'?'오늘은 더 공유할 수 없어요':'공유하지 못했어요 · 내 폰에는 저장됐어요'); }
   $('lsShare').disabled=false; lsClose(); await libSync(); };
+const libDiff=e=>e.f!==Math.round(B1*1000)/1000||e.bpm!==bpm||e.beats!==beats;
+// 잠근 상태에서 바뀐 값은 자동 저장하지 않고 알려만 줘요 (SAVE를 눌러야 저장). 잠금을 풀어도 몰래 저장되지 않아요.
 // 저장한 영상을 다시 맞추면(첫 박 미세 조정, BPM, 박자) 내 라이브러리에도 바로 반영
 // 첫 박을 한 마디 넘게 옮기면(예: G1 → G2 시작점) 다른 연주로 보고 그 항목은 건드리지 않아요. 새 위치는 SAVE에서 태그를 골라 저장.
 setInterval(()=>{ if($('srcLib').style.display!=='none') updAdd(); const v=curVid(); if(!v||lm!=='bar'||B1==null) return; const L=libGet(), e=curLk.startsWith(v+'|')&&L[curLk]; if(!e) return;
-  const f=Math.round(B1*1000)/1000; if(Math.abs(f-e.f)>e.beats*60/e.bpm+0.01){ libLeft=curLk; curLk=''; return; }
-  if(e.f!==f||e.bpm!==bpm||e.beats!==beats){ Object.assign(e,{f,bpm,beats}); if(!e.title) e.title=ytTitle(); libPut(L); if($('srcLib').style.display!=='none') renderLib(); } },1000);
+  const f=Math.round(B1*1000)/1000; if(Math.abs(f-e.f)>e.beats*60/e.bpm+0.01){ libLeft=curLk; curLk=''; libDirty=false; return; }
+  if(!libDiff(e)){ libDirty=false; return; }
+  if(locked&&!libDirty){ libDirty=true; toast('저장한 값은 그대로예요 · 바꾸려면 Library에서 SAVE'); }
+  if(!libDirty){ Object.assign(e,{f,bpm,beats}); if(!e.title) e.title=ytTitle(); libPut(L); if($('srcLib').style.display!=='none') renderLib(); } },1000);
 // 관리자: ?admin=키 로 한 번 열면 이 폰에 기억 (주소에서는 바로 지움)
 (()=>{ const q=new URLSearchParams(location.search), k=q.get('admin'); if(k==null) return;
   q.delete('admin'); history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:''));
@@ -1085,8 +1108,9 @@ libSync();
 
 // ---- keyboard ----
 document.addEventListener('keydown',e=>{
-  if(e.target.tagName==='INPUT') return;
-  if(e.key==='Escape'&&!$('sheet').hidden){ closeSheet(); return; }
+  if(e.ctrlKey||e.metaKey||e.altKey) return;   // 브라우저 단축키(Ctrl+A 등)는 그대로
+  if(e.key==='Escape'){ closeSheet(); lsClose(); return; }
+  if(e.target.tagName==='INPUT'&&(e.target.type!=='range'||e.key.startsWith('Arrow'))) return;   // 슬라이더에서는 방향키만 양보
   const k=e.key.toLowerCase();
   if(k===' '){ e.preventDefault(); $('play').click(); }
   else if(k==='a') setA(); else if(k==='b') setB(); else if(k==='l') $('loop').click();
