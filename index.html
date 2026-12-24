@@ -28,7 +28,7 @@
 *{box-sizing:border-box;margin:0}
 [hidden]{display:none!important}
 html{background:var(--paper);-webkit-text-size-adjust:100%}
-body{background:var(--paper);color:var(--ink);font:500 15px/1.45 var(--body);letter-spacing:-.01em;caret-color:var(--sig);--nav:calc(57px + env(safe-area-inset-bottom));padding-bottom:var(--nav);display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+body{background:var(--paper);color:var(--ink);font:500 15px/1.45 var(--body);letter-spacing:-.01em;caret-color:var(--sig);--nav:46px;padding-bottom:var(--nav);display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
 body>*{flex:none}
 ::selection{background:var(--sig);color:var(--ink)}
 button,input{font:inherit;color:inherit;border-radius:0}
@@ -36,12 +36,13 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:
 :focus-visible{outline:2px solid var(--sig);outline-offset:2px}
 .num{font-family:var(--disp);font-weight:400;letter-spacing:0;font-variant-numeric:tabular-nums;line-height:.9}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-/* 메뉴 4개: 곡 · 구간 · 연습 · 클릭. 고른 메뉴의 부분만 보여요 (data-on) */
-.menu{position:fixed;left:0;right:0;bottom:0;z-index:8;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--rule);background:var(--paper);padding-bottom:env(safe-area-inset-bottom)}
-.menu button{position:relative;background:none;border:0;height:56px;padding:0;font-weight:700;font-size:15px;color:var(--mute)}
+/* 메뉴 5개: 곡 · 구간 · 연습 · 클릭 · 도움말. 고른 메뉴의 부분만 보여요 (data-on) */
+.menu{position:fixed;left:0;right:0;bottom:0;z-index:8;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);background:var(--paper)}
+.menu button{position:relative;display:grid;place-items:center;background:none;border:0;height:44px;padding:0;color:var(--mute)}
+.menu svg,.help h3 svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:square}
 .menu button+button{border-left:1px solid var(--rule)}
 .menu button.on{background:var(--ink);color:var(--paper)}
-.menu button.on::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:var(--sig)}
+.menu button.on::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--sig)}
 .menu button:not(.on):active{background:var(--paper2)}
 body[data-tab=click]{background:var(--ink)}
 /* 구간 화면에서 재생 줄은 메뉴 바로 위에 붙어 있어요 */
@@ -54,9 +55,9 @@ body[data-tab=sect] .dock>*{border-bottom:0}
 <body>
 
 <style>
-.mast{background:var(--ink);color:var(--paper);height:52px;padding:0 16px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.mast{background:var(--ink);color:var(--paper);height:48px;padding:0 16px;display:flex;justify-content:space-between;align-items:center;gap:12px}
 .mast h1{font:400 44px/0.85 var(--disp);text-transform:uppercase;letter-spacing:.005em}
-.mast h1 .logo{display:block;height:40px;width:auto}
+.mast h1 .logo{display:block;height:38px;width:auto}
 .mast p{font-size:11px;line-height:1.3;text-align:right;color:#C9D1C3;max-width:46%}
 .mast p b{color:var(--paper);font-weight:700}
 .wake{background:none;border:0;color:#C9D1C3;display:flex;align-items:center;gap:10px;padding:8px 0;font-size:12px;font-weight:700;min-height:44px}
@@ -153,8 +154,8 @@ body[data-tab=sect] .dock>*{border-bottom:0}
 .player iframe,.player video,#yt{position:absolute;inset:0;width:100%;height:100%;border:0}
 .empty{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:6px;color:#C9D1C3;font-size:13px;text-align:center;padding:20px;background:var(--ink)}
 .empty b{font:400 28px/1 var(--disp);color:var(--paper);text-transform:uppercase}
-.tl{padding:10px 16px 8px;border-bottom:1px solid var(--rule)}
-.bar{position:relative;height:56px;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none;background-image:linear-gradient(to right,rgba(17,17,17,.38) 1px,transparent 1px);background-size:10% 60%;background-position:0 100%;background-repeat:repeat-x;border-bottom:1px solid var(--rule)}
+.tl{padding:8px 16px 6px;border-bottom:1px solid var(--rule)}
+.bar{position:relative;height:50px;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none;background-image:linear-gradient(to right,rgba(17,17,17,.38) 1px,transparent 1px);background-size:10% 60%;background-position:0 100%;background-repeat:repeat-x;border-bottom:1px solid var(--rule)}
 .seg{position:absolute;bottom:0;height:60%;background:var(--sig);opacity:0}
 .seg::before,.seg::after{content:"";position:absolute;bottom:0;height:155%;width:2px;background:var(--ink)}
 .seg::before{left:0}.seg::after{right:0}
@@ -175,35 +176,33 @@ body[data-tab=sect] .dock>*{border-bottom:0}
 
 <style>
 .ab{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-bottom:1px solid var(--rule)}
-.pt{padding:10px 0 0}
+.pt{padding:8px 0 0}
 .pt+.pt{border-left:1px solid var(--rule)}
 .pt .lb{padding:0 14px;font-size:12px;font-weight:700;display:flex;justify-content:space-between}
-.pt .v{padding:4px 14px 13px;font-size:min(44px,10.6vw);white-space:nowrap}
+.pt .v{padding:3px 14px 10px;font-size:min(44px,10.6vw);white-space:nowrap}
 .pt.b .v{color:var(--ink)}
 .pt.a{background:var(--paper)}
 .nudge{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--rule)}
-.nudge button{min-width:0;padding:0;white-space:nowrap;background:none;border:0;border-right:1px solid var(--rule);height:46px;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+.nudge button{min-width:0;padding:0;white-space:nowrap;background:none;border:0;border-right:1px solid var(--rule);height:40px;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
 .nudge button:last-child{border-right:0}
 .nudge+.nudge{border-top:1px solid var(--rule)}
 .nudge button:active{background:var(--ink);color:var(--paper)}
 .mark{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--rule)}
-.mark button{border:0;background:var(--sig);height:60px;font:400 30px/1 var(--disp);text-transform:uppercase;display:flex;align-items:center;justify-content:center;gap:10px}
+.mark button{border:0;background:var(--sig);height:54px;font:400 30px/1 var(--disp);text-transform:uppercase;display:flex;align-items:center;justify-content:center;gap:10px}
 .mark button+button{border-left:1px solid var(--rule)}
 .mark button small{font:700 13px/1 var(--body)}
 .mark button:active{background:var(--ink);color:var(--sig)}
 .modes{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--rule)}
-.modes button{position:relative;display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center;background:var(--paper);border:0;padding:10px 14px 13px;text-align:left;color:var(--mute);transition:background .2s,color .2s}
+.modes button{position:relative;display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center;background:var(--paper);border:0;padding:5px 14px 8px;text-align:left;color:var(--mute);transition:background .2s,color .2s}
 .modes button+button{border-left:1px solid var(--rule)}
-.modes button svg{grid-row:span 2;width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2.4}
+.modes button svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.4}
 .modes b{font-size:16px;font-weight:800;line-height:1.15}
-.modes small{font-size:11.5px;font-weight:600;line-height:1.3}
 .modes button.on{background:var(--ink);color:var(--paper)}
 .modes button.on svg{stroke:var(--sig)}
-.modes button.on small{color:#C9D1C3}
 .modes button.on::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:var(--sig)}
 .modes button:not(.on):active{background:var(--paper2)}
 .pt.auto .v{color:var(--mute)}
-.bslide{height:94px;border-top:1px solid var(--rule);display:flex;flex-direction:column;justify-content:center;align-items:center;touch-action:pan-y;cursor:ew-resize;user-select:none;-webkit-user-select:none}
+.bslide{height:82px;border-top:1px solid var(--rule);display:flex;flex-direction:column;justify-content:center;align-items:center;touch-action:pan-y;cursor:ew-resize;user-select:none;-webkit-user-select:none}
 .bslide .num{font-size:52px;color:var(--sig);transition:transform .2s cubic-bezier(.16,1,.3,1)}
 .bslide small{font-size:11px;font-weight:700;color:var(--mute);margin-top:4px}
 .bslide.drag{background:var(--paper2)}
@@ -221,7 +220,7 @@ body[data-tab=sect] .dock>*{border-bottom:0}
 .mark.beat .bt:active{background:var(--ink);color:var(--paper)}
 .mark.beat .bt:disabled{opacity:.35}
 .barnav{display:grid;grid-template-columns:64px minmax(0,1fr) 64px;border-bottom:1px solid var(--rule)}
-.barnav button{background:none;border:0;height:72px;font-weight:800;font-size:18px;color:var(--ink)}
+.barnav button{background:none;border:0;height:62px;font-weight:800;font-size:18px;color:var(--ink)}
 .barnav button+button{border-left:1px solid var(--rule)}
 .barnav button:active{background:var(--ink);color:var(--paper)}
 #barPick{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
@@ -256,8 +255,8 @@ body[data-tab=sect] .dock>*{border-bottom:0}
 <section data-on="sect">
   <div id="secBody">
   <div class="modes" role="radiogroup" aria-label="구간 정하는 방법">
-    <button role="radio" id="modeBar"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M3 8v14M11 8v14M19 8v14M27 8v14M3 15h24" stroke-linecap="square"/></svg><b>BPM 마디</b><small>시작만 찍으면 끝은 자동</small></button>
-    <button role="radio" id="modeAb"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M9 6H4v18h5M21 6h5v18h-5" stroke-linecap="square"/></svg><b>A-B 직접</b><small>시작과 끝을 직접 찍기</small></button>
+    <button role="radio" id="modeBar"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M3 8v14M11 8v14M19 8v14M27 8v14M3 15h24" stroke-linecap="square"/></svg><b>BPM 마디</b></button>
+    <button role="radio" id="modeAb"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M9 6H4v18h5M21 6h5v18h-5" stroke-linecap="square"/></svg><b>A-B 직접</b></button>
   </div>
   <div id="barPanel">
     <div class="ab">
@@ -311,7 +310,7 @@ body[data-tab=sect] .dock>*{border-bottom:0}
 
 <style>
 .transport{display:grid;grid-template-columns:2fr 1fr;border-bottom:1px solid var(--rule)}
-.transport .play{background:var(--ink);color:var(--paper);border:0;height:84px;display:flex;align-items:center;justify-content:center;gap:14px;font:400 34px/1 var(--disp);text-transform:uppercase}
+.transport .play{background:var(--ink);color:var(--paper);border:0;height:72px;display:flex;align-items:center;justify-content:center;gap:14px;font:400 34px/1 var(--disp);text-transform:uppercase}
 .transport .play svg{width:26px;height:26px;fill:var(--sig)}
 .pwrap{position:relative;display:grid}
 .transport .play{padding-right:64px}
@@ -323,7 +322,7 @@ body[data-tab=sect] .dock>*{border-bottom:0}
 .transport .loop{border:0;border-left:1px solid var(--rule);background:var(--paper);font-weight:800;font-size:14px;line-height:1.2}
 .transport .loop.on{background:var(--sig)}
 .util{display:grid;grid-template-columns:1.15fr 1.25fr 1.1fr 72px;border-bottom:1px solid var(--rule)}
-.util button{border:0;height:50px;padding:0;white-space:nowrap;font-weight:700;font-size:14px}
+.util button{border:0;height:44px;padding:0;white-space:nowrap;font-weight:700;font-size:14px}
 .util button:not(.pl):not(.lsw){background:none}
 .util button.lsw{font-weight:800;font-size:10px}
 .util button:disabled{opacity:.4}
@@ -449,7 +448,6 @@ body[data-tab=sect] .dock>*{border-bottom:0}
 #beatsRow button{flex:1 1 0;min-width:0;padding:0}
 .metro #beatsRow button.on{background:var(--sig);color:var(--ink)}
 .metro .seg-row button.on{background:var(--paper);color:var(--ink)}
-.metro .hint{padding:22px 16px 18px;font-size:12px;color:#C9D1C3;line-height:1.5}
 </style>
 <section class="metro" data-on="click">
   <div class="sec"><h2>Click</h2></div>
@@ -464,19 +462,35 @@ body[data-tab=sect] .dock>*{border-bottom:0}
   <div class="seg-row" id="beatsRow"></div>
   <div class="rowlbl">비트 · 한 박 쪼개기</div>
   <div class="subs" id="subRow"></div>
-  <p class="hint">영상이 재생 중이면 클릭이 영상 속도를 따라가고 A 지점에 맞춰 시작해요. 시작(A)을 마디 첫 박에 찍어 두면 딱 맞아요. BPM 마디 모드에서는 여기 BPM과 박자로 구간 끝이 정해져요. 영상이 멈춰 있으면 일반 메트로놈처럼 울려요.<br>iPhone에서 소리가 안 나면 옆면 무음 스위치를 확인해 주세요.</p>
 </section>
 
 <style>
-.toast{width:max-content;border:2px solid var(--paper);position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;font-size:13px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center;z-index:9}
+.toast{width:max-content;border:2px solid var(--paper);position:fixed;left:50%;bottom:calc(var(--nav) + 14px);transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;font-size:13px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center;z-index:9}
 .toast.on{opacity:1}
 .toast.act{display:flex;align-items:center;gap:4px;padding:0 0 0 16px}
 .toast.act.on{pointer-events:auto}
 .toast button{background:none;border:0;min-height:48px;padding:0 16px;color:var(--sig);font-weight:800}
-.foot{padding:16px 16px 28px;font-size:12px;color:var(--mute);line-height:1.6}
 </style>
-<p class="foot" data-on="song">PC 단축키 · Space 재생/정지 · A, B 지점 찍기 · L 반복 · ← → 1초 이동 · [ ] 이전/다음 마디(BPM 마디 모드)</p>
-<nav class="menu" id="menu" aria-label="메뉴"><button data-tab="song">곡</button><button data-tab="sect">구간</button><button data-tab="play">연습</button><button data-tab="click">클릭</button></nav>
+<style>
+.help h2{padding:18px 16px 14px;font:400 30px/1 var(--disp);text-transform:uppercase}
+.help>div{padding:14px 16px 16px;border-top:1px solid var(--rule)}
+.help h3{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:800}
+.help h3 svg{flex:none}
+.help ul{margin:8px 0 0;padding:0 0 0 18px;font-size:14px;line-height:1.55}
+.help li{word-break:keep-all}
+.help li+li{margin-top:4px}
+.help b{font-weight:800}
+</style>
+<section class="help" data-on="help">
+  <h2>Help</h2>
+  <div><h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5V5l10-2v12.5"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="15.5" r="2.5"/></svg>곡</h3><ul><li>유튜브 링크를 붙여넣고 <b>불러오기</b>를 누르면 구간 화면으로 가요.</li><li><b>Library</b>에서 저장한 곡을 고르면 바로 연습할 수 있어요.</li><li>구간을 맞춘 뒤 Library의 <b>+ SAVE</b>로 내 폰에 저장하거나 밴드와 공유해요.</li></ul></div>
+  <div><h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4H4v16h4M16 4h4v16h-4"/><path d="M9.5 8.5h5v7h-5z" fill="currentColor" stroke="none"/></svg>구간</h3><ul><li><b>BPM 마디</b>: 1마디 첫 박에서 <b>A 지금 찍기</b>를 누르고 BPM을 맞추면 끝은 자동으로 정해져요.</li><li><b>A-B 직접</b>: 시작과 끝을 직접 찍어요.</li><li>A를 찍고 1박이 어긋나면 <b>◀ BEAT ▶</b>로 한 박씩 옮겨요.</li><li><b>LOCK</b>을 켜면 맞춘 구간이 실수로 바뀌지 않아요. Library에서 연 곡은 잠긴 채로 열려요.</li></ul></div>
+  <div><h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11V7h15M16 3.5L19.5 7 16 10.5M20 13v4H5M8 13.5L4.5 17 8 20.5"/></svg>연습</h3><ul><li><b>◀ ▶</b>로 다음 마디로 옮기고, 가운데 숫자를 누르면 마디를 골라요.</li><li><b>점점 빠르게</b>를 켜면 정한 횟수만큼 반복할 때마다 속도가 올라가요.</li><li>Play 옆 <b>CLICK</b>을 켜면 재생할 때 메트로놈이 같이 울려요.</li></ul></div>
+  <div><h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3.5h6l4 17H5zM12 15.5l5.500-9"/></svg>클릭</h3><ul><li>BPM 숫자는 좌우로 밀어서 바꿔요. <b>TAP</b>을 박자에 맞춰 두드려도 돼요.</li><li>동그라미를 누를 때마다 강 · 약 · 끔으로 바뀌어요.</li><li>영상이 재생 중이면 클릭이 영상 속도를 따라가고, 멈춰 있으면 일반 메트로놈처럼 울려요.</li></ul></div>
+  <div><h3>소리가 안 나요</h3><ul><li>iPhone에서 클릭 소리가 안 나면 옆면 무음 스위치를 확인해 주세요.</li></ul></div>
+  <div><h3>PC 단축키</h3><ul><li>Space 재생/정지 · A, B 지점 찍기 · L 반복</li><li>← → 1초 이동 · [ ] 이전/다음 마디 · − = 속도</li></ul></div>
+</section>
+<nav class="menu" id="menu" aria-label="메뉴"><button data-tab="song" aria-label="곡"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5V5l10-2v12.5"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="15.5" r="2.5"/></svg></button><button data-tab="sect" aria-label="구간"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4H4v16h4M16 4h4v16h-4"/><path d="M9.5 8.5h5v7h-5z" fill="currentColor" stroke="none"/></svg></button><button data-tab="play" aria-label="연습"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11V7h15M16 3.5L19.5 7 16 10.5M20 13v4H5M8 13.5L4.5 17 8 20.5"/></svg></button><button data-tab="click" aria-label="클릭"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3.5h6l4 17H5zM12 15.5l5.500-9"/></svg></button><button data-tab="help" aria-label="도움말"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.3 9.800a2.7 2.7 0 1 1 4 2.300c-.9.500-1.300 1-1.300 1.9"/><path d="M12 16.2v1.2"/></svg></button></nav>
 <div class="sheet" id="sheet" hidden role="dialog" aria-label="마디 고르기">
   <div class="bg" id="shBg"></div>
   <div class="card">
@@ -501,11 +515,11 @@ body[data-tab=sect] .dock>*{border-bottom:0}
 let uiP=false;   // 버튼이 지금 보여 주는 상태
 function playUI(p){ uiP=!!p; if(typeof linkM==='function') linkM(p); ['','2'].forEach(n=>{ $('playTxt'+n).textContent=p?'Pause':'Play'; $('playIco'+n).innerHTML=p?'<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>':'<path d="M6 4l15 8-15 8z"/>'; }); }
 const $=id=>document.getElementById(id);
-// ---- 메뉴 (곡 · 구간 · 연습 · 클릭) ----
+// ---- 메뉴 (곡 · 구간 · 연습 · 클릭 · 도움말) ----
 let tab='';
 function showTab(k){ if(k===tab) return; tab=k; document.body.dataset.tab=k;
   document.querySelectorAll('[data-on]').forEach(e=>{ e.hidden=!e.dataset.on.split(' ').includes(k); });
-  const away=k==='song'||k==='click'; $('plSec').classList.toggle('away',away); $('plSec').inert=away;
+  const away=k!=='sect'&&k!=='play'; $('plSec').classList.toggle('away',away); $('plSec').inert=away;
   document.querySelectorAll('#menu button').forEach(b=>{ const on=b.dataset.tab===k; b.classList.toggle('on',on); if(on) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); });
   window.scrollTo(0,0); }
 document.querySelectorAll('#menu button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
