@@ -246,6 +246,8 @@ body[data-tab=click]{background:var(--ink)}
 .sheet .seg-row{border-bottom:0;flex:none}
 .sheet .hd{flex:none}
 .sheet .seg-row button{flex:1 1 0;min-width:0;padding:0}
+#sheet .card{padding-bottom:0}
+#sheet .grid{padding-bottom:var(--safe)}
 .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:56px;align-content:start;flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;border-top:1px solid var(--rule);border-left:0}
 .grid button{background:none;border:0;border-right:1px solid var(--rule);border-bottom:1px solid var(--rule);height:56px;font:400 20px/1 var(--disp);font-variant-numeric:tabular-nums;color:var(--ink)}
 .grid button:nth-child(4n){border-right:0}
@@ -255,17 +257,15 @@ body[data-tab=click]{background:var(--ink)}
 #barsRow .cu{flex:0 0 84px;font-size:13px}
 .cust{flex:none;border-top:1px solid var(--rule)}
 .cust[hidden]{display:none}
-.cust>div{display:grid;grid-template-columns:minmax(0,1fr) 60px 84px 60px;height:60px;align-items:stretch}
-.cust>div+div{border-top:1px solid var(--rule)}
-.cust label{display:flex;align-items:center;padding-left:16px;font-weight:800;font-size:14px}
-.cust button,.cust input{border:0;border-left:1px solid var(--rule);border-radius:0;background:none;color:var(--ink);padding:0;margin:0;width:100%;height:100%;text-align:center;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.cust>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));height:56px;align-items:stretch}
+.cust>div+div{border-top:1px solid var(--rule);height:57px}
+.cust label{display:flex;align-items:center;justify-content:center;border-right:1px solid var(--rule);font-weight:800;font-size:14px}
+.cust button,.cust input{border:0;border-right:1px solid var(--rule);border-radius:0;background:none;color:var(--ink);padding:0;margin:0;width:100%;height:100%;text-align:center;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .cust button{font-size:22px;font-weight:700}
+.cust>div>:last-child{border-right:0}
 .cust button:active{background:var(--ink);color:var(--paper)}
 .cust button:disabled{color:var(--mute);opacity:.4;background:none}
-.cust input{font:400 28px/1 var(--disp);color:var(--sig);-webkit-user-select:text;user-select:text;-webkit-appearance:none;appearance:none}
-.sheet .one.go{font-size:16px}
-.sheet .one[hidden]{display:none}
-.sheet .one{border:0;border-top:1px solid var(--rule);background:var(--ink);color:var(--paper);height:56px;font-weight:800;font-size:14px;flex:none}
+.cust input{font:400 26px/1 var(--disp);color:var(--sig);-webkit-user-select:text;user-select:text;-webkit-appearance:none;appearance:none}
 .lsw{border:0;background:none;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-weight:800;font-size:10px;letter-spacing:.06em}
 .lsw i{position:relative;width:34px;height:20px;border:2px solid currentColor;border-radius:10px}
 .lsw i::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:currentColor;transition:transform .2s}
@@ -516,7 +516,7 @@ body[data-tab=click]{background:var(--ink)}
   <div><h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5V5l10-2v12.5"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="15.5" r="2.5"/></svg>곡</h3><ul><li>유튜브 링크를 붙여넣고 <b>불러오기</b>를 누르면 구간 화면으로 가요.</li><li><b>Library</b>에서 저장한 곡을 고르면 바로 연습할 수 있어요.</li><li>구간을 맞춘 뒤 Library의 <b>+ SAVE</b>로 내 폰에 저장하거나 밴드와 공유해요.</li></ul></div>
   <div><h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4H4v16h4M16 4h4v16h-4"/><path d="M9.5 8.5h5v7h-5z" fill="currentColor" stroke="none"/></svg>구간</h3><ul><li><b>EDIT</b>을 켜야 구간을 고칠 수 있어요. 새 링크를 불러오면 켜진 채로 열려요.</li><li><b>BPM 마디</b>: 1마디 첫 박에서 <b>A 지금 찍기</b>를 누르고 BPM을 맞추면 끝은 자동으로 정해져요. 1박이 어긋나면 <b>◀ BEAT ▶</b>로 옮겨요.</li><li><b>A-B 직접</b>: 시작과 끝을 직접 찍어요.</li><li><b>구간 듣기</b>는 A부터 B까지 한 번 들려줘요. 옆의 <b>반복</b>과 <b>CLICK</b>은 편집할 때만 쓰는 스위치라 연습 설정은 바뀌지 않아요.</li><li><b>EDIT</b>을 끄면 고친 구간이 바로 적용되고, 연습 화면이 A에서 멈춘 채로 열려요. Library에 저장한 값은 <b>SAVE</b>를 눌러야 바뀌어요.</li></ul></div>
   <div><h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11V7h15M16 3.5L19.5 7 16 10.5M20 13v4H5M8 13.5L4.5 17 8 20.5"/></svg>연습</h3><ul><li><b>◀ ▶</b>로 다음 마디로 옮기고, 가운데 숫자를 누르면 마디를 골라요.</li>
-      <li>마디 창의 <b>CUSTOM</b>에서는 시작 마디와 마디 수를 직접 정해요.</li><li><b>점점 빠르게</b>를 켜면 정한 횟수만큼 반복할 때마다 속도가 올라가요.</li><li>Play 옆 <b>CLICK</b>을 켜면 재생할 때 메트로놈이 같이 울려요.</li></ul></div>
+      <li>마디 창의 <b>CUSTOM</b>에서는 시작 마디와 마디 수를 직접 정해요. 바꾸는 대로 바로 적용돼요.</li><li><b>점점 빠르게</b>를 켜면 정한 횟수만큼 반복할 때마다 속도가 올라가요.</li><li>Play 옆 <b>CLICK</b>을 켜면 재생할 때 메트로놈이 같이 울려요.</li></ul></div>
   <div><h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3.5h6l4 17H5zM12 15.5l5.500-9"/></svg>클릭</h3><ul><li>BPM 숫자는 좌우로 밀어서 바꿔요. <b>TAP</b>을 박자에 맞춰 두드려도 돼요.</li><li>동그라미를 누를 때마다 강 · 약 · 끔으로 바뀌어요.</li><li>영상이 재생 중이면 클릭이 영상 속도를 따라가고, 멈춰 있으면 일반 메트로놈처럼 울려요.</li></ul></div>
   <div><h3>소리가 안 나요</h3><ul><li>iPhone에서 클릭 소리가 안 나면 옆면 무음 스위치를 확인해 주세요.</li></ul></div>
   <div><h3>PC 단축키</h3><ul><li>Space 재생/정지 · A, B 지점 찍기 · L 반복</li><li>← → 1초 이동 · [ ] 이전/다음 마디 · − = 속도</li></ul></div>
@@ -532,8 +532,6 @@ body[data-tab=click]{background:var(--ink)}
       <div><label for="cuN">마디 수</label><button data-cu="n,-1" aria-label="마디 수 줄이기">−</button><input id="cuN" inputmode="numeric" enterkeyhint="done" autocomplete="off" maxlength="2"><button data-cu="n,1" aria-label="마디 수 늘리기">+</button></div>
     </div>
     <div class="grid" id="barGrid"></div>
-    <button class="one go" id="cuGo" hidden></button>
-    <button class="one" id="setBar1">A = BAR 1</button>
   </div>
 </div>
 <div class="sheet" id="libSheet" hidden role="dialog" aria-label="라이브러리에 저장">
@@ -673,8 +671,8 @@ function setLm(m){
     draw();
 }
 function setBars(n){ bars=Math.max(1,Math.min(64,n)); saveMode(); syncB(); draw(); }
-[1,2,4,8,16].forEach(n=>{ const b=document.createElement('button'); b.textContent=n; b.dataset.bars=n; b.onclick=()=>{ cust=false; setBars(n); buildGrid(); }; $('barsRow').appendChild(b); });
-// CUSTOM: 시작 마디(cuS) · 마디 수(cuN)를 직접 정함. 적용을 눌러야 연습 구간이 바뀌어요
+[1,2,4,8,16].forEach(n=>{ const b=document.createElement('button'); b.textContent=n; b.dataset.bars=n; b.onclick=()=>{ if(cuH) cuApply(); cust=false; setBars(n); snapBars(); buildGrid(); }; $('barsRow').appendChild(b); });
+// CUSTOM: 시작 마디(cuS) · 마디 수(cuN)를 직접 정함. 고르는 대로 바로 적용돼요
 let cust=false, cuS=1, cuN=4;
 { const b=document.createElement('button'); b.textContent='CUSTOM'; b.className='cu'; b.id='cuBtn'; b.onclick=()=>{ if(cust) return; cust=true; cuS=barNo(A)??1; cuN=bars; buildGrid(); draw(); }; $('barsRow').appendChild(b); }
 // 고를 수 있는 첫 마디 ~ 마지막 마디 (1마디 앞 인트로는 0, -1 …)
@@ -683,23 +681,27 @@ const cuLen=()=>Math.max(1,Math.min(64,cuN,cuLim()[1]-cuS+1));   // 곡 끝을 �
 function cuShow(skip){ if(B1==null) return; const [lo,hi]=cuLim(); cuS=Math.max(lo,Math.min(hi,cuS)); const n=cuLen(), e=cuS+n-1;
   if(skip!=='s') $('cuS').value=cuS; if(skip!=='n') $('cuN').value=n;
   const dis={'s,-1':cuS<=lo,'s,1':cuS>=hi,'n,-1':n<=1,'n,1':n>=64||e>=hi}; document.querySelectorAll('[data-cu]').forEach(b=>b.disabled=dis[b.dataset.cu]);
-  $('barGrid').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.k>=cuS&&+b.dataset.k<=e));
-  $('cuGo').textContent=(n>1?cuS+' – '+e:cuS)+' 마디로 연습'; }
+  $('barGrid').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.k>=cuS&&+b.dataset.k<=e)); }
 function cuSet(w,v){ if(w==='s') cuS=v; else cuN=Math.max(1,Math.min(64,v)); }
+// 바로 적용. 마디 수만 바뀌면 재생은 그대로 이어지고, 시작이 바뀌면 새 A로 가요
+let cuH=0;
+function cuApply(){ clearTimeout(cuH); cuH=0; if(!cust||B1==null) return; const n=cuLen(); if(n!==bars) setBars(n); if(cuS!==barNo(A)) goA(Math.max(0,B1+(cuS-1)*barSec())); }
+const cuLater=()=>{ clearTimeout(cuH); cuH=setTimeout(cuApply,350); };   // −/+를 연달아 누르는 동안은 기다렸다가 한 번만
 const cuSee=()=>{ const g=$('barGrid'), b=g.querySelector('.on'); if(b) g.scrollTop+=b.getBoundingClientRect().top-g.getBoundingClientRect().top-57; };   // 고른 첫 마디가 표의 둘째 줄에 오게
 document.querySelectorAll('[data-cu]').forEach(b=>{ const [w,v]=b.dataset.cu.split(','); let h=0, held=false;   // 길게 누르면 계속 바뀜
-  const go=()=>{ if(b.disabled) return stop(); cuSet(w,(w==='s'?cuS:cuLen())+ +v); cuShow(); cuSee(); }, stop=()=>{ clearInterval(h); clearTimeout(h); h=0; };
+  const go=()=>{ if(b.disabled) return stop(); cuSet(w,(w==='s'?cuS:cuLen())+ +v); cuShow(); cuSee(); cuLater(); }, stop=()=>{ clearInterval(h); clearTimeout(h); h=0; };
   b.onpointerdown=()=>{ stop(); held=false; h=setTimeout(()=>{ held=true; go(); h=setInterval(go,90); },420); };
   b.onpointerup=b.onpointerleave=b.onpointercancel=stop; b.oncontextmenu=e=>e.preventDefault();
   b.onclick=()=>{ stop(); if(!held) go(); held=false; }; });
 [['cuS','s'],['cuN','n']].forEach(([id,w])=>{ const i=$(id);
   i.onfocus=()=>setTimeout(()=>i.select(),0);
   i.oninput=()=>{ const v=parseInt(i.value,10); if(!isNaN(v)){ cuSet(w,v); cuShow(w); } };
-  i.onblur=()=>{ cuShow(); cuSee(); }; i.onkeydown=e=>{ e.stopPropagation(); if(e.key==='Enter') i.blur(); }; });
-$('cuGo').onclick=()=>{ if(B1==null) return; const n=cuLen(); setBars(n); jumpBar(cuS); };
+  i.onblur=()=>{ cuShow(); cuSee(); cuApply(); }; i.onkeydown=e=>{ e.stopPropagation(); if(e.key==='Enter') i.blur(); }; });
 // 마디 번호: A가 몇 번째 마디인지 (1마디 첫 박 B1 기준, 반올림)
 const barNo=t=>B1==null?null:Math.round((t-B1)/barSec())+1;
 function goA(a){ A=a; syncB(); setLoop(true); count=0; $('count').textContent=0; P.seek(A); draw(); }
+// 지금 마디가 든 묶음의 첫 마디로 (예: 46마디에서 16을 누르면 33–48). 표에 주황으로 보이는 묶음 = 실제 구간
+function snapBars(){ const n=barNo(A); if(n==null) return; const k=1+Math.floor((n-1)/bars)*bars, t=B1+(k-1)*barSec(); if(k!==n&&t>=-0.001) goA(Math.max(0,t)); }
 function moveBars(dir){
   const d=P.d(), a=A+dir*barLen(); if(a<-0.001||(d&&a>=d-0.2)) return;
   goA(Math.max(0,a));
@@ -707,9 +709,9 @@ function moveBars(dir){
 function jumpBar(n){ if(B1==null) return; goA(Math.max(0,B1+(n-1)*barSec())); closeSheet(); }
 function buildGrid(){
   const g=$('barGrid'); g.innerHTML=''; const d=P.d(), cur=barNo(A), cu=cust&&B1!=null;
-  $('cust').hidden=$('cuGo').hidden=!cu; $('setBar1').hidden=cu;
+  $('cust').hidden=!cu;
   if(B1==null){ g.innerHTML='<p style="grid-column:1/-1;padding:18px 16px;margin:0;font-weight:700;color:var(--mute)">A를 1마디 첫 박에 찍으면 마디 번호가 생겨요</p>'; return; }
-  if(cu){ const [lo,hi]=cuLim(); for(let k=lo;k<=hi;k++){ const b=document.createElement('button'); b.textContent=k; b.dataset.k=k; if(k<1) b.className='pre'; b.onclick=()=>{ cuSet('s',k); cuShow(); }; g.appendChild(b); }
+  if(cu){ const [lo,hi]=cuLim(); for(let k=lo;k<=hi;k++){ const b=document.createElement('button'); b.textContent=k; b.dataset.k=k; if(k<1) b.className='pre'; b.onclick=()=>{ cuSet('s',k); cuShow(); cuApply(); closeSheet(); }; g.appendChild(b); }
     cuShow(); cuSee(); return; }
   const bs=barSec(); let n=1; while(n-bars>=1-64&&B1+(n-bars-1)*bs>=-0.001) n-=bars;   // 1마디 앞(인트로)도 묶음 단위로
   for(;;n+=bars){ const t=B1+(n-1)*bs; if(d?t>=d-0.2:n>256) break;
@@ -720,13 +722,12 @@ function buildGrid(){
 }
 function openSheet(){ const n=barNo(A); cust=n!=null&&(![1,2,4,8,16].includes(bars)||(n-1)%bars!==0);   // 묶음 표에 없는 구간이면 CUSTOM으로 열기
   cuS=n??1; cuN=bars; $('sheet').hidden=false; buildGrid(); draw(); }
-function closeSheet(){ $('sheet').hidden=true; }
+function closeSheet(){ if($('cust').contains(document.activeElement)) document.activeElement.blur(); if(cuH) cuApply(); $('sheet').hidden=true; }
 $('barPick').onclick=openSheet; $('shBg').onclick=closeSheet; $('shClose').onclick=closeSheet;
 // 1박 옮기기: 박 격자는 그대로, 어느 박이 1박인지만 한 박씩 바꿈 (A도 같이 움직여 지금 마디를 유지)
 function shiftBeat(dir){ if(B1==null) return; const d=dir*60/bpm; if(A+d<0) return;
   B1+=d; A=Math.round((A+d)*1000)/1000; syncB(); count=0; $('count').textContent=0; P.seek(A); buildGrid(); draw(); }
 $('beatPrev').onclick=()=>shiftBeat(-1); $('beatNext').onclick=()=>shiftBeat(1);
-$('setBar1').onclick=()=>{ B1=A; buildGrid(); draw(); toast('지금 A가 1마디예요'); };
 $('prevBars').onclick=()=>moveBars(-1); $('nextBars').onclick=()=>moveBars(1);
 $('modeBar').onclick=()=>setLm('bar'); $('modeAb').onclick=()=>setLm('ab');
 
