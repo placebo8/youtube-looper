@@ -325,23 +325,24 @@ body[data-tab=sect] .dock>*{border-bottom:0}
 .link.on i::after{transform:translateX(14px)}
 .transport .loop{border:0;border-left:1px solid var(--rule);background:var(--paper);font-weight:800;font-size:14px;line-height:1.2}
 .transport .loop.on{background:var(--sig)}
-.util{display:grid;grid-template-columns:minmax(0,1fr);border-bottom:1px solid var(--rule)}
+.util{display:grid;grid-template-columns:minmax(0,1fr);border-bottom:1px solid #3A3D38}
 .util.on{grid-template-columns:52px minmax(0,1fr) 62px 62px 116px}
 @media (max-width:374px){.modes button{padding-left:8px;padding-right:4px;column-gap:6px}.modes b{font-size:14px;white-space:nowrap}.util.on{grid-template-columns:44px minmax(0,1fr) 50px 50px 92px}}
 .util:not(.on)>:not(.ed){display:none}
-.util button{border:0;height:44px;padding:0;white-space:nowrap;font-weight:700;font-size:14px;background:none}
-.util.on button+button{border-left:1px solid var(--rule)}
+.util button{border:0;height:44px;padding:0;white-space:nowrap;font-weight:700;font-size:14px;background:var(--ink);color:var(--paper)}
+.util.on button+button{border-left:1px solid #3A3D38}
 .util .pl{display:grid;place-items:center}
-.util .pl svg{width:20px;height:20px;fill:currentColor}
+.util .pl svg{width:20px;height:20px;fill:var(--sig)}
 .util .lsw{font-weight:800;font-size:10px}
-.util .lsw[aria-checked=true]{background:none;color:var(--ink)}
-.util .lsw[aria-checked=true] i{background:var(--sig);border-color:var(--ink)}
+.util .lsw{color:#C9D1C3}
+.util .lsw[aria-checked=true]{background:var(--ink);color:var(--sig)}
 .util .ed{display:flex;align-items:center;justify-content:center;gap:10px;background:var(--ink);color:var(--paper);font-weight:800;font-size:16px;letter-spacing:.02em}
 .util .ed i{position:relative;width:34px;height:20px;border:2px solid currentColor;border-radius:10px}
 .util .ed i::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:currentColor;transition:transform .2s}
 .util .ed[aria-checked=true]{background:var(--sig);color:var(--ink)}
 .util .ed[aria-checked=true] i::after{transform:translateX(14px)}
-.util button:not(.lsw):active,.transport .loop:active{background:var(--ink);color:var(--paper)}
+.util button:not(.lsw):not(.ed):active{background:var(--paper);color:var(--ink)}
+.transport .loop:active{background:var(--ink);color:var(--paper)}
 </style>
 <section class="dock" data-on="play">
   <div class="transport">
