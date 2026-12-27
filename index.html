@@ -45,9 +45,9 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:
 .menu button.on::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--sig)}
 .menu button:not(.on):active{background:var(--paper2)}
 body[data-tab=click]{background:var(--ink)}
-/* 구간 화면에서 재생 줄은 메뉴 바로 위에 붙어 있어요 */
-body[data-tab=sect] .dock{order:9;position:sticky;bottom:var(--nav);z-index:5;margin-top:auto;background:var(--paper);border-top:1px solid var(--rule)}
-body[data-tab=sect] .dock>*{border-bottom:0}
+/* 재생 줄(연습은 마디까지)은 메뉴 바로 위에 붙어 있어요 */
+.dock{order:9;position:sticky;bottom:var(--nav);z-index:5;margin-top:auto;background:var(--paper);border-top:1px solid var(--rule)}
+.dock>:last-child{border-bottom:0}
 /* 다른 메뉴로 가도 영상은 화면 밖에 그대로 둬요. display:none이면 재생이 끊길 수 있어요 */
 .plsec.away{position:absolute;left:0;right:0;bottom:100%}
 </style>
@@ -154,8 +154,8 @@ body[data-tab=sect] .dock>*{border-bottom:0}
 .player iframe,.player video,#yt{position:absolute;inset:0;width:100%;height:100%;border:0}
 .empty{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:6px;color:#C9D1C3;font-size:13px;text-align:center;padding:20px;background:var(--ink)}
 .empty b{font:400 28px/1 var(--disp);color:var(--paper);text-transform:uppercase}
-.tl{padding:8px 16px 6px;border-bottom:1px solid var(--rule)}
-.bar{position:relative;height:50px;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none;background-image:linear-gradient(to right,rgba(17,17,17,.38) 1px,transparent 1px);background-size:10% 60%;background-position:0 100%;background-repeat:repeat-x;border-bottom:1px solid var(--rule)}
+.tl{padding:7px 16px 5px;border-bottom:1px solid var(--rule)}
+.bar{position:relative;height:44px;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none;background-image:linear-gradient(to right,rgba(17,17,17,.38) 1px,transparent 1px);background-size:10% 60%;background-position:0 100%;background-repeat:repeat-x;border-bottom:1px solid var(--rule)}
 .seg{position:absolute;bottom:0;height:60%;background:var(--sig);opacity:0}
 .seg::before,.seg::after{content:"";position:absolute;bottom:0;height:155%;width:2px;background:var(--ink)}
 .seg::before{left:0}.seg::after{right:0}
@@ -176,24 +176,24 @@ body[data-tab=sect] .dock>*{border-bottom:0}
 
 <style>
 .ab{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-bottom:1px solid var(--rule)}
-.pt{padding:8px 0 0}
+.pt{padding:6px 0 0}
 .pt+.pt{border-left:1px solid var(--rule)}
 .pt .lb{padding:0 14px;font-size:12px;font-weight:700;display:flex;justify-content:space-between}
-.pt .v{padding:3px 14px 10px;font-size:min(44px,10.6vw);white-space:nowrap}
+.pt .v{padding:1px 14px 7px;font-size:min(44px,10.6vw);white-space:nowrap}
 .pt.b .v{color:var(--ink)}
 .pt.a{background:var(--paper)}
 .nudge{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--rule)}
-.nudge button{min-width:0;padding:0;white-space:nowrap;background:none;border:0;border-right:1px solid var(--rule);height:40px;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+.nudge button{min-width:0;padding:0;white-space:nowrap;background:none;border:0;border-right:1px solid var(--rule);height:37px;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
 .nudge button:last-child{border-right:0}
 .nudge+.nudge{border-top:1px solid var(--rule)}
 .nudge button:active{background:var(--ink);color:var(--paper)}
 .mark{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--rule)}
-.mark button{border:0;background:var(--sig);height:54px;font:400 30px/1 var(--disp);text-transform:uppercase;display:flex;align-items:center;justify-content:center;gap:10px}
+.mark button{border:0;background:var(--sig);height:50px;font:400 30px/1 var(--disp);text-transform:uppercase;display:flex;align-items:center;justify-content:center;gap:10px}
 .mark button+button{border-left:1px solid var(--rule)}
 .mark button small{font:700 13px/1 var(--body)}
 .mark button:active{background:var(--ink);color:var(--sig)}
 .modes{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--rule)}
-.modes button{position:relative;display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center;background:var(--paper);border:0;padding:5px 14px 8px;text-align:left;color:var(--mute);transition:background .2s,color .2s}
+.modes button{position:relative;display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center;background:var(--paper);border:0;padding:4px 14px 6px;text-align:left;color:var(--mute);transition:background .2s,color .2s}
 .modes button+button{border-left:1px solid var(--rule)}
 .modes button svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.4}
 .modes b{font-size:16px;font-weight:800;line-height:1.15}
@@ -206,7 +206,7 @@ body[data-tab=sect] .dock>*{border-bottom:0}
 #clear{background:none;border:0;border-left:1px solid var(--rule);padding:0;font-weight:700;font-size:13px}
 #clear:active{background:var(--ink);color:var(--paper)}
 .pt.auto .v{color:var(--mute)}
-.bslide{height:82px;border-top:1px solid var(--rule);display:flex;flex-direction:column;justify-content:center;align-items:center;touch-action:pan-y;cursor:ew-resize;user-select:none;-webkit-user-select:none}
+.bslide{height:76px;border-top:1px solid var(--rule);display:flex;flex-direction:column;justify-content:center;align-items:center;touch-action:pan-y;cursor:ew-resize;user-select:none;-webkit-user-select:none}
 .bslide .num{font-size:52px;color:var(--sig);transition:transform .2s cubic-bezier(.16,1,.3,1)}
 .bslide small{font-size:11px;font-weight:700;color:var(--mute);margin-top:4px}
 .bslide.drag{background:var(--paper2)}
@@ -304,13 +304,6 @@ body[data-tab=sect] .dock>*{border-bottom:0}
   </div>
   </div>
 </section>
-<section data-on="play">
-  <div class="barnav" id="barNav">
-    <button id="prevBars" aria-label="이전 마디">◀</button>
-    <button id="barPick" aria-haspopup="dialog"><span class="num" id="barRange">—</span><small id="barLenTxt">4 BARS ▾</small></button>
-    <button id="nextBars" aria-label="다음 마디">▶</button>
-  </div>
-</section>
 
 <style>
 .transport{display:grid;grid-template-columns:2fr 1fr;border-bottom:1px solid var(--rule)}
@@ -329,11 +322,11 @@ body[data-tab=sect] .dock>*{border-bottom:0}
 .util.on{grid-template-columns:52px minmax(0,1fr) 62px 62px 116px}
 @media (max-width:374px){.modes button{padding-left:8px;padding-right:4px;column-gap:6px}.modes b{font-size:14px;white-space:nowrap}.util.on{grid-template-columns:44px minmax(0,1fr) 50px 50px 92px}}
 .util:not(.on)>:not(.ed){display:none}
-.util button{border:0;height:44px;padding:0;white-space:nowrap;font-weight:700;font-size:14px;background:var(--ink);color:var(--paper)}
+.util button{border:0;height:72px;padding:0;white-space:nowrap;font-weight:700;font-size:15px;background:var(--ink);color:var(--paper)}
 .util.on button+button{border-left:1px solid #3A3D38}
 .util .pl{display:grid;place-items:center}
-.util .pl svg{width:20px;height:20px;fill:var(--sig)}
-.util .lsw{font-weight:800;font-size:10px}
+.util .pl svg{width:26px;height:26px;fill:var(--sig)}
+.util .lsw{gap:7px;font-weight:800;font-size:10px}
 .util .lsw{color:#C9D1C3}
 .util .lsw[aria-checked=true]{background:var(--ink);color:var(--sig)}
 .util .ed{display:flex;align-items:center;justify-content:center;gap:10px;background:var(--ink);color:var(--paper);font-weight:800;font-size:16px;letter-spacing:.02em}
@@ -345,6 +338,11 @@ body[data-tab=sect] .dock>*{border-bottom:0}
 .transport .loop:active{background:var(--ink);color:var(--paper)}
 </style>
 <section class="dock" data-on="play">
+  <div class="barnav" id="barNav">
+    <button id="prevBars" aria-label="이전 마디">◀</button>
+    <button id="barPick" aria-haspopup="dialog"><span class="num" id="barRange">—</span><small id="barLenTxt">4 BARS ▾</small></button>
+    <button id="nextBars" aria-label="다음 마디">▶</button>
+  </div>
   <div class="transport">
     <div class="pwrap"><button class="play" id="play"><svg viewBox="0 0 24 24" id="playIco"><path d="M6 4l15 8-15 8z"/></svg><span id="playTxt">Play</span></button><button class="link" id="link" role="switch" aria-checked="false" aria-label="재생할 때 클릭도 같이"><i></i>CLICK</button></div>
     <button class="loop" id="loop" aria-pressed="false">반복<br>OFF</button>
@@ -539,7 +537,7 @@ const loopOn=()=>edit?eLoop&&hasSec():looping;          // 지금 화면에서 �
 function showEdit(){ $('util').classList.toggle('on',edit); $('editBtn').setAttribute('aria-checked',edit); $('eLoop').setAttribute('aria-checked',eLoop); $('eClick').setAttribute('aria-checked',eClick);
   $('secBody').classList.toggle('locked',!edit); $('secBody').inert=!edit; }
 function setEdit(on){ if(on&&!edit&&P.ready()&&P.playing()) P.pause();
-  edit=on; eLoop=eClick=false; hearing=0; cancelJump(); setM(false); setRate(rate); showEdit(); }
+  edit=on; fromA=0; eLoop=eClick=false; hearing=0; cancelJump(); setM(false); setRate(rate); showEdit(); }
 // 편집 끝 → 연습: A에서 멈춰 기다리고, 반복 ON · 횟수 0 · 배속과 CLICK은 쓰던 그대로
 function endEdit(){ libKeep(); setEdit(false); count=0; $('count').textContent=0; setLoop(hasSec());
   if(P.ready()){ const idle=mode==='yt'&&[-1,5].includes(yt.getPlayerState());   // 아직 한 번도 안 튼 영상은 옮기면 저절로 재생돼요 (Play가 A로 보내 줘요)
@@ -554,15 +552,19 @@ function showTab(k){ if(k===tab) return; if(k==='play'&&edit) return endEdit(); 
 document.querySelectorAll('#menu button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
 showTab('song');
 let libDirty=false;   // 저장값과 달라졌는지
+// A에서 막 출발할 때(PLAY · 반복 · 마디 이동) 첫 박 클릭 맞추기. 유튜브는 영상이 움직이고 0.2초쯤 지나서야 '재생 중'이라고 알려 줘서 미리 울려야 해요.
+let fromA=0, coldA=false;   // fromA = 출발한 시각(0 = 아님), coldA = 이 영상을 처음 트는 것이라 언제 움직일지 모름
+function leaveA(){ clk.last=null; fromA=performance.now(); coldA=mode==='yt'&&!!yt&&!!yt.getPlayerState&&[-1,5].includes(yt.getPlayerState()); }
+const leaving=()=>fromA>0&&performance.now()-fromA<(coldA?15000:1000);
 let mode='yt', yt=null, ytReady=false, vid=null, A=0, B=null, looping=false, gap=0, waiting=false, count=0, curKey='';
 
 // ---- player abstraction ----
 const P={
   t(){ if(mode==='yt') return yt&&yt.getCurrentTime?yt.getCurrentTime():0; return vid?vid.currentTime:0; },
   d(){ if(mode==='yt') return yt&&yt.getDuration?yt.getDuration():0; return vid&&isFinite(vid.duration)?vid.duration:0; },
-  seek(s){ anc.raw=null; cancelJump(); if(mode==='yt') yt&&yt.seekTo(s,true); else if(vid) vid.currentTime=s; },
+  seek(s){ anc.raw=null; cancelJump(); if(Math.abs(s-A)<0.001&&P.ready()&&P.playing()) leaveA(); else fromA=0; if(mode==='yt') yt&&yt.seekTo(s,true); else if(vid) vid.currentTime=s; },
   play(){ if(mode==='yt') yt&&yt.playVideo(); else vid&&vid.play().catch(()=>{}); },
-  pause(){ if(mode==='yt') yt&&yt.pauseVideo(); else vid&&vid.pause(); },
+  pause(){ fromA=0; if(mode==='yt') yt&&yt.pauseVideo(); else vid&&vid.pause(); },
   playing(){ if(mode==='yt') return yt&&yt.getPlayerState&&yt.getPlayerState()===1; return vid&&!vid.paused; },
   rate(r){ if(mode==='yt') yt&&yt.setPlaybackRate(r); else if(vid){vid.playbackRate=r; vid.preservesPitch=true;} },
   ready(){ return mode==='yt'?ytReady:!!vid; },
@@ -582,7 +584,7 @@ function makeYt(id){
   $('player').innerHTML='<div id="yt"></div>'; ytReady=false; playUI(false);   // 이전 영상은 사라지니 버튼도 Play로
   yt=new YT.Player('yt',{videoId:id,playerVars:Object.assign({playsinline:1,rel:0},startAt?{start:Math.floor(startAt)}:{}),events:{
     onReady:()=>{ytReady=true; startAt=0; buildSpeeds(); setRate(rate); try{ yt.setVolume(100); yt.unMute(); }catch(e){} },
-    onStateChange:e=>{ if(e.data!==3) playUI(e.data===1); },   // 3 = 버퍼링: 상태 유지
+    onStateChange:e=>{ if(e.data===1&&Math.abs(realRate()-playRate())>0.01) P.rate(playRate()); if(e.data!==3) playUI(e.data===1); },   // 3 = 버퍼링: 상태 유지
     onError:e=>{ $('player').querySelector('.empty')?.remove(); $('player').insertAdjacentHTML('beforeend','<div class="empty" style="background:var(--ink)"><b>'+([101,150].includes(e.data)?'재생이 막힌 영상':'재생할 수 없는 영상')+'</b>'+([101,150].includes(e.data)?'업로더가 다른 앱에서 재생하지 못하게 막았어요.<br>같은 곡의 다른 영상 링크를 불러와 주세요.':'지워졌거나 비공개일 수 있어요. 링크를 확인해 주세요. ('+e.data+')')+'</div>'); }
   }});
 }
@@ -681,7 +683,7 @@ document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{
   else { if(B==null) return; B=Math.min(d,Math.max(B+ +v,A+0.2)); P.seek(Math.max(A,B-2)); }
   draw();
 });
-$('hear').onclick=()=>{ if(!P.ready()) return; if(eClick) ensureAudio(); hearing=eLoop?0:1; P.seek(A); lastJump=performance.now(); P.play(); };
+$('hear').onclick=()=>{ if(!P.ready()) return; if(eClick) ensureAudio(); hearing=eLoop?0:1; P.seek(A); lastJump=performance.now(); startPlay(true); };
 $('eLoop').onclick=()=>{ eLoop=!eLoop; hearing=0; showEdit(); if(eLoop&&!hasSec()) toast(lm==='bar'?'A를 찍으면 반복돼요':'A와 B를 찍으면 반복돼요'); };
 $('eClick').onclick=()=>{ eClick=!eClick; if(eClick) ensureAudio(); restartClock(); showEdit(); };
 $('editBtn').onclick=()=>{ if(edit) endEdit(); else if(!P.ready()) toast('곡을 먼저 불러와 주세요'); else setEdit(true); };
@@ -694,8 +696,10 @@ $('clear').onclick=()=>{
 // 반복은 기본 OFF. 구간이 완성되는 순간(BPM 마디: A 찍기, A-B: B 찍기, 저장 구간·공유 링크 불러오기) 자동으로 ON, 구간 지우기면 OFF. 편집 모드에서는 걸리지 않아요
 function setLoop(on){ looping=on; $('loop').classList.toggle('on',on); $('loop').setAttribute('aria-pressed',on); $('loop').innerHTML=on?'반복<br>ON':'반복<br>OFF'; }
 $('loop').onclick=()=>setLoop(!looping);
-$('play').onclick=()=>{ if(mOn||mLink) ensureAudio(); if(!P.ready())return; if(P.playing()) P.pause(); else { if(looping&&B!=null&&(P.t()>=B||P.t()<A-0.05)) P.seek(A); P.play(); } };
-$('play2').onclick=()=>{ if(!P.ready()) return; if(eClick||mLink) ensureAudio(); hearing=0; if(P.playing()) P.pause(); else { if(loopOn()&&(P.t()>=B||P.t()<A-0.05)) P.seek(A); P.play(); } };
+$('play').onclick=()=>{ if(mOn||mLink) ensureAudio(); if(!P.ready())return; if(P.playing()) P.pause(); else { const go=looping&&B!=null&&(P.t()>=B||P.t()<A-0.05); if(go) P.seek(A); startPlay(go); } };
+// 멈춘 곳이 A면(방금 A로 옮긴 것 포함) 첫 박부터 클릭
+function startPlay(seeked){ if(seeked||Math.abs(P.t()-A)<0.05) leaveA(); P.play(); }
+$('play2').onclick=()=>{ if(!P.ready()) return; if(eClick||mLink) ensureAudio(); hearing=0; if(P.playing()) P.pause(); else { const go=loopOn()&&(P.t()>=B||P.t()<A-0.05); if(go) P.seek(A); startPlay(go); } };
 $('resetCount').onclick=()=>{count=0;$('count').textContent=0;};
 
 // ---- speed / gap ----
@@ -705,7 +709,9 @@ const clampRate=r=>Math.min(MAX_RATE,Math.max(MIN_RATE,Math.round(r/STEP)*STEP))
 function avail(){ return [0.6,0.7,0.8,0.9,1]; }
 function realRate(){ return (mode==='yt'&&ytReady&&yt.getPlaybackRate)?yt.getPlaybackRate():rate; }
 const playRate=()=>edit?1:rate;   // 지금 영상에 거는 속도
-function setRate(r){ rate=Math.round(clampRate(r)*100)/100; P.rate(playRate()); updSpeedBtns(); setTimeout(()=>{ if(mode==='yt'&&ytReady&&!edit) rate=realRate(); updSpeedBtns(); },200); }
+function setRate(r){ rate=Math.round(clampRate(r)*100)/100; P.rate(playRate()); updSpeedBtns();
+  // 유튜브가 이 속도를 못 쓰는 영상이면 실제 속도로 맞춰요. 느린 폰에선 적용이 늦으니 넉넉히 기다리고, 한 번이라도 튼 영상에서만 확인
+  clearTimeout(setRate.h); setRate.h=setTimeout(()=>{ if(mode==='yt'&&ytReady&&!edit&&[1,2].includes(yt.getPlayerState())){ rate=realRate(); updSpeedBtns(); } },1500); }
 function buildSpeeds(){ const box=$('speeds'); box.innerHTML=''; avail().forEach(r=>{ const b=document.createElement('button'); b.textContent=r.toFixed(2)+'x'; b.dataset.r=r; b.onclick=()=>setRate(r); box.appendChild(b); }); updSpeedBtns(); }
 function updBpmNow(){ try{ const pr=playRate(), n=Math.round(bpm*pr); $('bpmNow').textContent=n+' BPM'; $('bpm').textContent=n;   // 곡 BPM × 속도 (들리는 BPM)
   $('bpmSong').textContent=Math.abs(pr-1)>0.001?'곡 '+Math.round(bpm)+' BPM · ‹ 밀어서 조절 ›':'‹ 밀어서 조절 ›'; }catch(e){} }
@@ -790,12 +796,15 @@ function mediaPos(){
 }
 const ytOn=()=>mode==='yt'&&yt&&!!yt.getPlayerState;
 function metroTick(){
-  if(!(edit&&tab==='sect'?eClick&&P.ready()&&uiP:mOn)||!actx){ clk.mode=null; return; }   // 편집 중엔 편집용 CLICK만
+  if(!(edit&&tab==='sect'?eClick&&P.ready()&&(uiP||leaving()):mOn||mLink&&leaving())||!actx){ clk.mode=null; return; }   // 편집 중엔 편집용 CLICK만
   const live=actx.state==='running'&&!aStale;   // 멈춘 엔진에 예약하면 다시 켤 때 한꺼번에 울려요
-  const jumped=performance.now()-lastJump<1000, buf=P.ready()&&ytOn()&&yt.getPlayerState()===3;
-  // 반복으로 A에 돌아간 직후의 버퍼링('jump')엔 첫 박 하나만 미리 울리고, 그 밖의 버퍼링은 영상이 움직일 때까지 조용히
-  const mode=waiting?'wait':buf?(loopOn()&&jumped?'jump':'wait'):(P.ready()&&P.playing()?'media':'free');
+  const buf=P.ready()&&ytOn()&&yt.getPlayerState()===3;
+  // A에서 출발한 직후의 버퍼링('jump')엔 첫 박 하나만 미리 울리고, 그 밖의 버퍼링은 영상이 움직일 때까지 조용히
+  const mode=waiting?'wait':buf?(leaving()&&!coldA?'jump':'wait'):P.ready()&&P.playing()?'media':leaving()?'wait':'free';
   if(mode==='wait'){ clk.mode='wait'; clk.last=null; return; }
+  // 옮긴 직후엔 유튜브가 잠깐 예전 위치를 알려 줘요. A 근처가 보일 때까지 기다리기
+  if(mode==='media'&&fromA&&!coldA&&performance.now()-fromA<400){ const t=P.t(); if(t<A-0.05||t>A+0.35){ if(clk.mode==='media') clk.last=null; return; } }
+  const hit=clk.mode==='jump'&&clk.last===0;   // 첫 박을 이미 미리 울렸는지
   if(mode!==clk.mode){ clk.mode=mode; clk.last=null; anc.raw=null; if(mode==='free'||mode==='jump') clk.free0=actx.currentTime+0.08; }
   const pat=SUBS[sub], n=pat.length, st=60/bpm/n;
   let pos,origin,r;
@@ -804,7 +813,8 @@ function metroTick(){
   const idx=Math.ceil((pos-origin)/st-1e-4);
   if(clk.last!=null&&clk.last-idx>0.12*r/st+0.5) clk.last=null;   // 뒤로 점프(구간 반복). 0.12초 앞까지는 미리 예약해 둔 것
   let k=clk.last==null?idx:clk.last+1;
-  if(k<idx-1) k=idx;                                        // 많이 밀렸으면 따라잡기
+  if(mode==='media'&&fromA){ if(leaving()&&!hit&&clk.last==null&&pos>=A&&pos-A<0.08*r) k=0; if(pos>=A-0.02) fromA=0; }   // 미리 못 울렸으면 움직이는 걸 본 순간에
+  if(k<idx-1&&k!==0) k=idx;                                        // 많이 밀렸으면 따라잡기
   for(let guard=0;guard<8;guard++){
     const bt=origin+k*st;
     if(mode==='jump'&&k>0) break;
@@ -812,7 +822,7 @@ function metroTick(){
     const delay=(bt-pos)/r;
     if(delay>0.12) break;
     const bIdx=Math.floor(k/n), s=((k%n)+n)%n, bi=((bIdx%beats)+beats)%beats, acc=accents[bi]??1;
-    if(delay>-0.04){
+    if(delay>(k===0?-0.09:-0.04)){
       const when=actx.currentTime+Math.max(0,delay);
       if(s===0){ if(acc&&live) clickAt(when,acc); flashDot(bi,Math.max(0,delay)*1000); }
       else if(pat[s]&&acc&&live) clickAt(when,3);
@@ -833,7 +843,7 @@ function fmtBpm(b){ return Number.isInteger(b)?String(b):b.toFixed(1); }
 // 숫자를 좌우로 밀어서 BPM 조절 (8px마다 1)
 ['bpmDrag','bpmDrag2'].forEach(id=>{ let b0=0; hDrag($(id),()=>{ b0=Math.round(bpm); },dx=>setBpm(b0+Math.round(dx/8))); });
 $('bpmDrag2').onkeydown=e=>{ const d={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[e.key]; if(d){ e.preventDefault(); e.stopPropagation(); setBpm(Math.round(bpm)+d); } };
-function setM(on){ if(on===mOn) return; if(on) ensureAudio(); mOn=on; restartClock();
+function setM(on){ if(on===mOn) return; if(on) ensureAudio(); mOn=on; if(!on||clk.mode===null) restartClock();
   $('mBtn').classList.toggle('on',mOn); $('mBtn').textContent=mOn?'Click On':'Click Off'; }
 $('mBtn').onclick=()=>{ ensureAudio(); setM(!mOn); };
 // 재생 버튼의 CLICK 스위치: 켜 두면 재생/정지에 클릭도 같이 켜지고 꺼져요
@@ -1003,6 +1013,7 @@ function setKey(k){ curKey=k; libDirty=false; }
 // ---- toast / 공유 링크 열기 ----
 function toast(msg,undo){ const t=$('toast'), hide=()=>{ t.classList.remove('on'); t.querySelector('button')?.remove(); }; t.textContent=msg; t.classList.toggle('act',!!undo);
   if(undo){ const b=document.createElement('button'); b.textContent='되돌리기'; b.onclick=()=>{ clearTimeout(toast.h); hide(); undo(); }; t.appendChild(b); }
+  const dk=[...document.querySelectorAll('.dock')].find(e=>!e.hidden); t.style.bottom=dk?'calc(var(--nav) + '+(dk.offsetHeight+10)+'px)':'';   // 재생 줄을 가리지 않게
   t.classList.add('on'); clearTimeout(toast.h); toast.h=setTimeout(hide,undo?6000:2200); }
 const num=x=>String(Math.round(x*100)/100);
 function parseT(v){ if(v==null||v==='') return null; const m=String(v).match(/^(?:(\d+):)?(\d+(?:\.\d+)?)$/); if(!m) return null; return (m[1]?+m[1]*60:0)+ +m[2]; }
